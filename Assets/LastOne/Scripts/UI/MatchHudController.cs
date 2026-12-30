@@ -1,7 +1,7 @@
 using TMPro;
 using Unity.Netcode;
 using UnityEngine;
-using System.Linq;
+using System.Collections.Generic;
 using System.Text;
 
 namespace LastOne
@@ -74,7 +74,12 @@ namespace LastOne
         {
             if (standingsLabel == null || manager.Phase.Value != MatchPhase.Finished) return;
             StringBuilder text = new StringBuilder("MAÇ SIRALAMASI");
-            foreach (MatchResultEntry entry in manager.Results.OrderBy(item => item.Place))
+            List<MatchResultEntry> sortedResults = new List<MatchResultEntry>();
+            foreach (MatchResultEntry entry in manager.Results)
+                sortedResults.Add(entry);
+            sortedResults.Sort((a, b) => a.Place.CompareTo(b.Place));
+
+            foreach (MatchResultEntry entry in sortedResults)
                 text.Append('\n').Append(entry.Place).Append(". OYUNCU ").Append(entry.ClientId);
             standingsLabel.text = text.ToString();
         }
