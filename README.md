@@ -20,23 +20,13 @@ This branch is the Unity rebuild. The older browser prototype remains on `main`.
 - Main-menu controller with screen navigation, prototype Quick Match client join and local Host test entry point; private rooms and tournaments are clearly marked as not yet available.
 
 ## Open in Unity
-1. Install Unity 6 with Android or iOS Build Support and Universal RP.
-2. Open this folder in Unity Hub.
-3. Let Package Manager resolve `Packages/manifest.json`.
-4. Create a scene named `Arena_Prototype`.
-5. Add an empty GameObject named `ArenaBuilder`; attach `ArenaGreyboxBuilder`.
-6. Add `CinematicArenaDressing` and `CinematicObstacleCourse` to the arena scene object. They generate the lighting, perimeter structures, 50 spawn markers, sweeper gates, jump lane, bridge and suspended obstacle gate. These are procedural prototypes; online obstacle synchronization still requires validation.
-7. Add a `NetworkManager` GameObject and `UnityTransport`; attach `LastOneNetworkBootstrap`, `LastOneMatchManager` and `PlayerSpawnRing`.
-8. Create a player prefab with `NetworkObject`, `NetworkTransform`, `CharacterController`, `NetworkPlayerMotor`, `NetworkKnockbackReceiver`, `OwnerCameraBinder`, `ContestantCharacterVisual` and `PlayerPlacement`. The visual component generates a modular armored sci-fi contestant with a palette variation per network owner and simple run-cycle limb motion; it is prototype procedural art, not a final scanned/animated character asset. Assign it as the NetworkManager Player Prefab.
-9. Add a scene-level spectator camera object with a Camera and `SpectatorCameraController`; assign the camera if it is not found automatically. A UI button can call `CycleTarget()` to switch between remaining players. This is a basic follow-camera foundation and still needs multiplayer/device validation.
-10. Add `EliminationEffects` to the player prefab. Assign a particle prefab and optional elimination audio clip; each connected client plays the effect when the server eliminates that player. This is a prototype RPC effect and must be verified before release.
-11. Add `WinnerPresentationController` to a scene UI object. Assign the owner camera rig, winner banner, optional celebration particle prefab and victory sound. It focuses the camera on the winner after the match ends; this presentation needs a host/client test.
-12. Add a Canvas with TextMeshPro labels and an elimination panel. Attach `MatchHudController` to a scene object and assign the phase, timer, alive, result and elimination UI references. Optionally assign separate waiting and match-finished panels; the controller toggles them from the replicated match phase. Connect the spectator-next button to `CycleSpectatorTarget()`.
-13. For mobile UI, create a Canvas with a circular joystick background and handle. Attach `MobileGameInput` to the background and assign its handle. Add a jump button and attach `MobileJumpButton` to it. It forwards the touch press only to the local player's motor.
-14. Add a `NetworkObject` and `ShrinkingSafeZone` to the safe-zone object. Assign a ring visual if desired. The current boundary rule eliminates players who are outside it; it is not a health/damage system yet.
-15. For each collapsing platform, add `NetworkObject`, `NetworkTransform` and `CollapsingPlatform` to the root. Assign that platform's renderers and colliders in the inspector. Use a non-trigger collider so the player can activate it. Ensure the platform prefab is registered with the NetworkManager if it is spawned dynamically.
-16. Add a non-trigger collider, `NetworkObject` and `NetworkTransform` to each moving hazard. Add `MovingHazard` and tune its knockback strength. Collision-based knockback must be verified in a host/client test because physics authority depends on the final player and network-transform setup.
-17. Test using a host and at least one separate client before making mobile builds.
+1. Install Unity 6 (project version: 6000.0.40f1) with Android or iOS Build Support and Universal RP.
+2. Open this folder in Unity Hub and let Package Manager resolve `Packages/manifest.json`.
+3. Wait for script compilation to finish. In the Unity top menu, choose **Last One → Build Complete Prototype**. This editor command creates and saves `Assets/Scenes/Arena_Prototype.unity`, a procedural industrial arena, a basic network player prefab, NetworkManager + UnityTransport, match manager, spawn ring, spectator camera, and adds the scene to Build Settings.
+4. Open `Assets/Scenes/Arena_Prototype.unity` and press Play. The transport is configured for local host testing on port 7777; this is not public matchmaking and a second remote device cannot connect over the internet without a reachable server endpoint.
+5. The generated player prefab is saved at `Assets/LastOne/Prefabs/LastOnePlayer.prefab`. Its character is procedural prototype art, not a final character model.
+
+The editor command builds the first connected prototype scene from the existing gameplay scripts. It does not create the final mobile HUD, production matchmaking, dedicated server, or release-ready multiplayer configuration. Validate the scene in Unity Editor before attempting a device build.
 
 ## Main menu setup
 - Create a Canvas with Main, Modes and Private Room panels.
