@@ -205,7 +205,7 @@ namespace LastOne
         {
             Shader shader = Shader.Find("Universal Render Pipeline/Lit");
             if (shader == null) shader = Shader.Find("Standard");
-            var material = new Material(shader) { color = color, metalness = metal, roughness = rough };
+            var material = new Material(shader);\n            material.color = color;
             if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metal);
             if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 1f - rough);
             if (material.HasProperty("_EmissionColor"))
