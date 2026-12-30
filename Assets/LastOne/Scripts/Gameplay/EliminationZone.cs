@@ -20,6 +20,8 @@ namespace LastOne
 
             // First pass: despawn eliminated players. A later milestone will add
             // spectator mode, placement tracking and reconnect-safe match records.
+            LastOneMatchManager manager = FindFirstObjectByType<LastOneMatchManager>();
+            if (manager != null) manager.RegisterElimination(player.OwnerClientId);
             player.Despawn(true);
         }
     }
