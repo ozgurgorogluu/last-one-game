@@ -1,20 +1,93 @@
 <!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>LAST ONE Demo</title>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101426"><title>LAST ONE — Obstacle Rush</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#11172e;color:white;font-family:system-ui;touch-action:none}canvas{display:block;width:100%;height:100%}#hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;font-weight:900;text-shadow:0 2px 5px #000}#controls{position:fixed;bottom:24px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:end}.pad{display:flex;gap:10px}button{border:1px solid #ffffff66;color:white;background:#26365ddd;border-radius:18px;font-size:22px;font-weight:900;padding:18px;min-width:66px;touch-action:none}#jump{background:#773df0;min-width:90px}#screen{position:fixed;inset:0;background:#11172eee;display:grid;place-items:center;padding:22px}.panel{width:min(420px,100%);background:#192344;border:1px solid #ffffff33;border-radius:26px;padding:28px;text-align:center}.logo{font-size:52px;font-weight:1000;letter-spacing:-3px}.logo span{color:#ffd84d}.sub{color:#c8d4f2}.go{width:100%;background:linear-gradient(90deg,#8b42ff,#5945ed);border:0;margin:14px 0;font-size:19px}small{color:#aab8d8;line-height:1.5}
-</style></head><body><canvas id="c"></canvas><div id="hud"><span id="players">🏃 20 yarışmacı</span><span id="round">TUR 1/3</span></div><div id="controls"><div class="pad"><button id="l">◀</button><button id="r">▶</button></div><button id="jump">ZIPLA</button></div><div id="screen"><div class="panel"><div class="logo">LAST <span>ONE</span></div><b style="color:#ffd84d">SON KALAN KAZANIR</b><p class="sub">Engelleri aş, rakiplerini geride bırak!</p><button class="go" id="start">OYUNA KATIL</button><small>Oynanabilir demo · Botlara karşı tek oyunculu prototip. Çevrimiçi çok oyunculu mod henüz bağlı değil.</small></div></div>
-<script>
-(()=>{const c=document.getElementById('c'),x=c.getContext('2d'),screen=document.getElementById('screen');let w,h,d=1,run=false,px=0,py=0,pz=0,vz=0,elapsed=0,round=1,alive=19,obs=[],bots=[],keys={l:false,r:false},last=0;
-function size(){d=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0)}onresize=size;size();
-function reset(){px=0;py=0;pz=0;vz=0;elapsed=0;round=1;alive=19;bots=Array.from({length:19},(_,i)=>({x:(Math.random()-.5)*1.5,y:Math.random()*4,color:['#ff5d7d','#38d9a9','#ffd166','#a78bfa'][i%4],phase:Math.random()*6,ok:true}));obs=Array.from({length:9},(_,i)=>({x:(Math.random()-.5)*1.7,y:1+i*1.35,kind:i%3}));run=true;screen.style.display='none';last=0}
-document.getElementById('start').onclick=reset;
-function hold(id,k){let b=document.getElementById(id);b.onpointerdown=e=>{e.preventDefault();keys[k]=true;b.setPointerCapture(e.pointerId)};['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))}hold('l','l');hold('r','r');
-document.getElementById('jump').onpointerdown=e=>{e.preventDefault();if(run&&pz===0)vz=6.5};
-onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.l=true;if(e.key==='ArrowRight'||e.key==='d')keys.r=true;if(e.key===' '&&run&&pz===0)vz=6.5};onkeyup=e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.l=false;if(e.key==='ArrowRight'||e.key==='d')keys.r=false};
-function project(a,b,z=0){let s=1/(1+b*.09);return [w/2+a*w*.31*s,h*.78-b*h*.075-z*h*.09,s]}
-function draw(){x.clearRect(0,0,w,h);let g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#6ac9f7');g.addColorStop(1,'#303b9b');x.fillStyle=g;x.fillRect(0,0,w,h);x.beginPath();x.moveTo(w*.39,h*.18);x.lineTo(w*.61,h*.18);x.lineTo(w*.96,h*.9);x.lineTo(w*.04,h*.9);x.fillStyle='#2366c6';x.fill();for(let i=0;i<10;i++){let t=i/10,y=h*(.18+.72*t),half=w*(.11+.36*t);x.strokeStyle='#a4e6ff66';x.beginPath();x.moveTo(w/2-half,y);x.lineTo(w/2+half,y);x.stroke()}x.fillStyle='#ffe16b';x.fillRect(w*.43,h*.18,w*.14,7);
-if(run){obs.forEach(o=>{let [a,b,s]=project(o.x,o.y);x.save();x.translate(a,b);x.scale(s,s);x.fillStyle=['#ff4f87','#ffc83d','#9b5cff'][o.kind];x.fillRect(-w*.055,-9,w*.11,18);x.restore()});bots.filter(b=>b.ok).forEach(b=>runner(b.x,b.y,0,b.color));runner(px,py,pz,'#8b45ff',true)}requestAnimationFrame(draw)}
-function runner(a,b,z,col,hero=false){let [u,v,s]=project(a,b,z);x.save();x.translate(u,v);x.scale(s,s);x.fillStyle='#18214a66';x.beginPath();x.ellipse(0,5,12,5,0,0,7);x.fill();x.fillStyle=col;x.beginPath();x.roundRect(-10,-30,20,29,8);x.fill();x.fillStyle='white';x.beginPath();x.arc(-4,-21,2.5,0,7);x.arc(4,-21,2.5,0,7);x.fill();if(hero){x.fillStyle='#ffd84d';x.fillRect(-8,-36,16,5)}x.restore()}
-function end(win){run=false;screen.style.display='grid';screen.querySelector('.logo').textContent=win?'🏆 ŞAMPİYON!':'ELENDİN!';screen.querySelector('.sub').textContent=win?'Kazandın! Tekrar yarışmaya hazır mısın?':'Engellere takıldın. Bir kez daha dene!';document.getElementById('start').textContent='TEKRAR OYNA'}
-function tick(t){let dt=Math.min((t-last)/1000||0,.04);last=t;if(run){elapsed+=dt;px=Math.max(-1,Math.min(1,px+((keys.r?1:0)-(keys.l?1:0))*dt*2.2));py+=dt*1.1;vz-=dt*15;pz=Math.max(0,pz+vz*dt);if(pz===0)vz=0;obs.forEach(o=>o.y-=dt*.8);bots.forEach(b=>{if(!b.ok)return;b.y+=dt*.85;b.x+=Math.sin(elapsed+b.phase)*dt*.18;if(obs.some(o=>Math.abs(o.y-b.y)<.13&&Math.abs(o.x-b.x)<.22)&&Math.random()<dt*2)b.ok=false});let hit=obs.some(o=>Math.abs(o.y-py)<.16&&Math.abs(o.x-px)<.24&&pz<.22);if(hit){px=Math.max(-1,Math.min(1,px+(px<0?-.22:.22)));py-=.25}if(py>4.3)round=2;if(py>8.6)round=3;document.getElementById('round').textContent='TUR '+round+'/3';alive=bots.filter(b=>b.ok).length+1;document.getElementById('players').textContent='🏃 '+alive+' yarışmacı';if(py>12.5)end(true);if(py<0)end(false)}requestAnimationFrame(tick)}requestAnimationFrame(draw);requestAnimationFrame(tick)})();
-</script></body></html>
+:root{--ink:#f7f8ff;--muted:#aab2ca;--lime:#c8ff45;--pink:#ff4f91;--cyan:#56e7ff}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101426;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}
+#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
+.vignette{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,12,28,.52),transparent 28%,transparent 65%,rgba(8,12,28,.55))}
+.top{position:fixed;top:env(safe-area-inset-top,12px);left:0;right:0;padding:15px 18px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.brand{font-weight:1000;font-style:italic;letter-spacing:-2px;font-size:24px;text-shadow:0 3px 20px #0008}.brand span{color:var(--lime)}
+.pill{background:#141a2dcc;border:1px solid #ffffff22;border-radius:14px;padding:9px 13px;font-size:12px;font-weight:800;backdrop-filter:blur(14px);box-shadow:0 8px 25px #0003}
+.hud{position:fixed;top:75px;left:18px;right:18px;display:none;justify-content:space-between;gap:8px;pointer-events:none}
+.hud .pill{min-width:80px;text-align:center}.hud b{display:block;font-size:18px;color:var(--lime)}
+.progress{position:fixed;top:126px;left:18px;right:18px;height:5px;border-radius:10px;background:#ffffff30;display:none;overflow:hidden}.progress i{display:block;height:100%;width:0;background:var(--lime);border-radius:10px}
+.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 42%,#26325244,transparent 60%);transition:opacity .25s}
+.panel{width:min(440px,100%);text-align:center;padding:26px 22px 22px;border:1px solid #ffffff24;border-radius:28px;background:linear-gradient(145deg,#202944eF,#10182beF);box-shadow:0 28px 90px #0009;backdrop-filter:blur(22px)}
+.eyebrow{font-size:11px;letter-spacing:3px;font-weight:900;color:var(--lime);text-transform:uppercase}
+h1{font-size:clamp(48px,14vw,76px);line-height:.88;letter-spacing:-5px;font-weight:1000;font-style:italic;margin:13px 0 12px;text-shadow:0 8px 28px #0008}
+h1 em{color:var(--lime);font-style:inherit}.sub{color:var(--muted);font-size:14px;line-height:1.5;margin:0 auto 20px;max-width:320px}
+.preview{height:100px;display:flex;align-items:center;justify-content:center;gap:9px;margin:8px 0 18px}
+.runner{width:47px;height:70px;border-radius:22px 22px 14px 14px;position:relative;transform:rotate(-8deg);box-shadow:0 12px 25px #0007}
+.runner:before{content:"";position:absolute;width:29px;height:29px;border-radius:50%;background:#f0bd91;top:-18px;left:9px;border:4px solid #202944}
+.runner:after{content:"";position:absolute;width:16px;height:9px;border-radius:8px;background:#202944;bottom:-5px;left:4px;box-shadow:22px 0 #202944}
+.r1{background:#ff548b}.r2{background:#56e7ff;transform:translateY(10px) rotate(7deg)}.r3{background:#c8ff45;transform:translateY(-3px)}.r4{background:#a78bfa;transform:translateY(13px) rotate(-5deg)}
+.btn{width:100%;border:0;border-radius:15px;padding:16px 18px;font-size:15px;font-weight:1000;letter-spacing:.5px;color:#101426;background:var(--lime);box-shadow:0 8px 0 #83b51d,0 15px 28px #0005;cursor:pointer}
+.btn:active{transform:translateY(4px);box-shadow:0 4px 0 #83b51d}
+.secondary{margin-top:13px;color:#c4cce0;font-size:12px;line-height:1.5}
+.controls{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);left:0;right:0;display:none;justify-content:space-between;align-items:end;padding:0 20px;pointer-events:none}
+.pad{display:flex;gap:10px;pointer-events:auto}.ctrl{width:62px;height:62px;border-radius:19px;background:#141b2dcc;border:1px solid #ffffff40;color:white;font-size:25px;font-weight:900;backdrop-filter:blur(12px);box-shadow:0 8px 20px #0005;touch-action:none}
+.ctrl.jump{width:78px;height:78px;border-radius:50%;background:var(--lime);color:#101426;border:0;font-size:13px;letter-spacing:.5px;box-shadow:0 7px 0 #83b51d}
+#toast{position:fixed;top:42%;left:50%;transform:translate(-50%,-50%);font-size:clamp(24px,7vw,42px);font-weight:1000;font-style:italic;text-align:center;text-shadow:0 5px 25px #000;pointer-events:none;opacity:0;transition:opacity .2s}
+@media(min-width:700px){.panel{padding:32px}.controls{max-width:700px;margin:auto}.ctrl{width:70px;height:70px}}
+</style>
+</head>
+<body>
+<div id="game"></div><div class="vignette"></div>
+<div class="top"><div class="brand">LAST<span>ONE</span></div><div class="pill" id="modeTag">OBSTACLE RUSH</div></div>
+<div class="hud" id="hud"><div class="pill">TUR<b id="round">1 / 3</b></div><div class="pill">KALAN<b id="alive">20</b></div><div class="pill">İLERLEME<b id="pct">0%</b></div></div>
+<div class="progress" id="progress"><i id="bar"></i></div>
+<div class="overlay" id="menu"><div class="panel"><div class="eyebrow">SON KİŞİ AYAKTA KALSIN</div><h1>LAST<br><em>ONE</em></h1><p class="sub">Engelleri aş. Rakiplerini geride bırak. Final çizgisine ulaş ve şampiyon ol.</p><div class="preview"><div class="runner r1"></div><div class="runner r2"></div><div class="runner r3"></div><div class="runner r4"></div></div><button class="btn" id="start">YARIŞA KATIL</button><div class="secondary">3 TUR · HAREKETLİ ENGELLER · ELEME YARIŞI<br>Mobilde yön tuşları ve ZIPLA ile oyna</div></div></div>
+<div class="controls" id="controls"><div class="pad"><button class="ctrl" id="left">‹</button><button class="ctrl" id="right">›</button></div><button class="ctrl jump" id="jump">ZIPLA</button></div>
+<div id="toast"></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const mount=document.getElementById('game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x91c9e9);scene.fog=new THREE.Fog(0x91c9e9,34,115);
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,220);camera.position.set(0,7,12);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe9f7ff,0x60708a,2.1));const sun=new THREE.DirectionalLight(0xfff1d2,3.1);sun.position.set(-8,18,9);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const mat=(c,r=.65)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const grass=mat(0x6dbd8a),track=mat(0x343d59),white=mat(0xf6f4ed),lime=mat(0xc8ff45),pink=mat(0xff4f91),cyan=mat(0x56e7ff),purple=mat(0x9275f7),dark=mat(0x202944);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(180,220),grass);floor.rotation.x=-Math.PI/2;floor.position.set(0,-.45,-85);floor.receiveShadow=true;scene.add(floor);
+const course=new THREE.Group();scene.add(course);
+const road=new THREE.Mesh(new THREE.BoxGeometry(13,.35,285),track);road.position.set(0,-.18,-135);road.receiveShadow=true;course.add(road);
+for(let z=4;z>-280;z-=8){const stripe=new THREE.Mesh(new THREE.BoxGeometry(.12,.025,3.8),white);stripe.position.set(0,.01,z);course.add(stripe)}
+for(const x of [-6.65,6.65]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.35,.7,285),purple);rail.position.set(x,.15,-135);rail.castShadow=true;course.add(rail)}
+// Decorative side banners and floating course pylons
+for(let z=-12;z>-280;z-=24){for(const x of [-9,9]){const pole=new THREE.Mesh(new THREE.BoxGeometry(.35,5,.35),white);pole.position.set(x,2.2,z);course.add(pole);const flag=new THREE.Mesh(new THREE.BoxGeometry(2.3,1.1,.12),x<0?pink:cyan);flag.position.set(x+(x<0?1:-1),3.8,z);course.add(flag)}}
+const obstacles=[];
+function block(x,z,w,d,h,color,kind='block'){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),color);m.position.set(x,h/2,z);m.castShadow=true;m.receiveShadow=true;course.add(m);obstacles.push({mesh:m,x,z,w,d,h,kind,baseX:x});return m}
+for(let i=0;i<17;i++){const z=-14-i*14; if(i%3===0){block(0,z,1.1,1.1,2.3,pink,'spinner');const arm=new THREE.Mesh(new THREE.BoxGeometry(10,.38,.55),lime);arm.position.set(0,1.15,z);arm.castShadow=true;course.add(arm);obstacles.push({mesh:arm,x:0,z,w:10,d:.55,h:.38,kind:'bar',rot:true})}else if(i%3===1){block(-2.9,z,3.2,2.1,1.4,cyan);block(2.9,z,3.2,2.1,1.4,pink)}else{block(-3.8,z,2.5,1.4,2.2,purple);block(3.8,z,2.5,1.4,2.2,lime);const gate=block(0,z,2.1,1.4,1.1,pink,'moving');gate.userData.range=2.4}}
+const finish=new THREE.Mesh(new THREE.BoxGeometry(13,.22,1.4),lime);finish.position.set(0,.04,-272);course.add(finish);
+for(let x=-5.5;x<=5.5;x+=1.1){const tile=new THREE.Mesh(new THREE.BoxGeometry(1.08,.25,1.1),Math.round(x*10)%2?dark:white);tile.position.set(x,.2,-272);course.add(tile)}
+function makeRunner(color){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.82,5,10),mat(color,.4));body.position.y=1.12;body.castShadow=true;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.39,18,14),mat(0xf1c49c));head.position.y=1.95;head.castShadow=true;g.add(head);const visor=new THREE.Mesh(new THREE.BoxGeometry(.54,.16,.12),dark);visor.position.set(0,2,.32);g.add(visor);for(const s of [-1,1]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.52,4,8),dark);leg.position.set(s*.23,.35,0);leg.castShadow=true;g.add(leg);const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.52,4,8),mat(color));arm.position.set(s*.57,1.18,0);arm.rotation.z=s*.35;g.add(arm)}return g}
+const player=makeRunner(0xff548b);player.position.set(0,0,3);scene.add(player);
+const bots=[];const colors=[0x56e7ff,0xc8ff45,0x9275f7,0xffa94d,0xff6cba,0x55d6a2,0xe5e7eb,0x4c8dff,0xff6b5f,0xe6c95c];
+for(let i=0;i<19;i++){const b=makeRunner(colors[i%colors.length]);b.position.set((Math.random()*9-4.5),0,2+Math.random()*7);scene.add(b);bots.push({mesh:b,progress:0,alive:true,lane:(Math.random()*9-4.5),speed:.072+Math.random()*.025,phase:Math.random()*8})}
+let state='menu',playerX=0,playerZ=3,vy=0,onGround=true,progress=0,round=1,alive=20,elapsed=0,last=0,toastTimer=0;
+const $=id=>document.getElementById(id);function showToast(t){$('toast').textContent=t;$('toast').style.opacity=1;toastTimer=1.25}
+function start(){state='play';$('menu').style.display='none';$('hud').style.display='flex';$('progress').style.display='block';$('controls').style.display='flex';playerX=0;playerZ=3;vy=0;progress=0;round=1;alive=20;elapsed=0;bots.forEach((b,i)=>{b.alive=true;b.progress=0;b.mesh.visible=true;b.mesh.position.set((i%5-2)*1.9,0,2+Math.floor(i/5)*2.2)});showToast('HAZIR… BAŞLA!')}
+$('start').addEventListener('click',start);
+let left=false,right=false,jump=false;function hold(id,fn){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();fn(true)});['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>fn(false)))}
+hold('left',v=>left=v);hold('right',v=>right=v);hold('jump',v=>{if(v&&onGround&&state==='play'){vy=.19;onGround=false}});
+addEventListener('keydown',e=>{if(['ArrowLeft','a','A'].includes(e.key))left=true;if(['ArrowRight','d','D'].includes(e.key))right=true;if([' ','ArrowUp','w','W'].includes(e.key)&&onGround&&state==='play'){vy=.19;onGround=false}});
+addEventListener('keyup',e=>{if(['ArrowLeft','a','A'].includes(e.key))left=false;if(['ArrowRight','d','D'].includes(e.key))right=false});
+function finishGame(win){state='end';$('controls').style.display='none';$('hud').style.display='none';$('progress').style.display='none';$('menu').style.display='flex';$('menu').querySelector('.eyebrow').textContent=win?'ŞAMPİYON SENSİN':'YARIŞ BİTTİ';$('menu').querySelector('h1').innerHTML=win?'LAST<br><em>ONE!</em>':'TEKRAR<br><em>DENE</em>'; $('menu').querySelector('.sub').textContent=win?'Bütün rakiplerini geride bıraktın. Arenanın son kişisi sensin!':'Engelleri aşmak için yeniden dene. Her turda daha dikkatli ol!';$('start').textContent='YENİDEN OYNA'}
+function update(dt){if(state!=='play')return;elapsed+=dt;const step=dt/16.67;
+if(left)playerX-=.13*step;if(right)playerX+=.13*step;playerX=THREE.MathUtils.clamp(playerX,-5.7,5.7);
+vy-=.009*step;player.position.y+=vy*step;if(player.position.y<=0){player.position.y=0;vy=0;onGround=true}
+playerZ-=.105*step;progress=THREE.MathUtils.clamp((3-playerZ)/275,0,1);player.position.x=playerX;player.position.z=playerZ;
+for(const o of obstacles){if(o.rot)o.mesh.rotation.y=elapsed*.0018;if(o.kind==='moving')o.mesh.position.x=o.baseX+Math.sin(elapsed*.0018+o.z)*2.3;
+const dz=Math.abs(playerZ-o.z);if(dz<.85&&player.position.y<.85){let hit=false;if(o.kind==='bar')hit=Math.abs(playerX)<4.8;else if(o.kind==='moving')hit=Math.abs(playerX-o.mesh.position.x)<1.1;else hit=Math.abs(playerX-o.x)<o.w/2+.35;if(hit){finishGame(false);return}}}
+let count=1;for(const b of bots){if(!b.alive)continue;b.progress+=b.speed*step;const bz=3-b.progress*275;b.mesh.position.z=bz;b.mesh.position.x=b.lane+Math.sin(elapsed*.001+b.phase)*.45;b.mesh.rotation.z=Math.sin(elapsed*.008+b.phase)*.08;b.mesh.position.y=Math.abs(Math.sin(elapsed*.009+b.phase))*.07;
+for(const o of obstacles){if(Math.abs(bz-o.z)<.8){const ox=o.kind==='moving'?o.mesh.position.x:o.x;if(Math.abs(b.mesh.position.x-ox)<(o.w/2+.3)){b.alive=false;b.mesh.visible=false;break}}}if(b.alive)count++}
+alive=count;$('alive').textContent=alive;$('pct').textContent=Math.round(progress*100)+'%';$('round').textContent=(progress<.34?1:progress<.68?2:3)+' / 3';$('bar').style.width=(progress*100)+'%';
+camera.position.x=THREE.MathUtils.lerp(camera.position.x,playerX*.35,.07);camera.position.y=THREE.MathUtils.lerp(camera.position.y,6.5+player.position.y*.3,.06);camera.position.z=playerZ+10.5;camera.lookAt(playerX*.35,1.2,playerZ-7);
+if(playerZ<-272){finishGame(true);return}if(toastTimer>0){toastTimer-=dt/1000;if(toastTimer<=0)$('toast').style.opacity=0}}
+function animate(t){requestAnimationFrame(animate);const dt=Math.min(40,t-(last||t));last=t;update(dt);renderer.render(scene,camera)}animate(0);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.8))});
+</script>
+</body></html>
