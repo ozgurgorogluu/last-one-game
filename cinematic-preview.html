@@ -173,7 +173,7 @@ function updateAmmo(){ammoLabel.textContent=ammo+'/30'}
 function reload(){if(reloading||ammo===30||!started)return;reloading=true;document.getElementById('hint').textContent='ŞARJÖR DEĞİŞİYOR...';setTimeout(()=>{ammo=30;reloading=false;updateAmmo();document.getElementById('hint').textContent='ATEŞ ET · RAKİPLERİ ETKİSİZ HALE GETİR'},1100)}
 function fireWeapon(){
  if(!started||ended||reloading||fireCooldown>0)return;
- if(ammo<=0){document.getElementById('hint').textContent='MERMİ BİTTİ · R İLE ŞARJÖR DEĞİŞTİR';return}
+ if(ammo<=0){reload();return}
  ammo--;updateAmmo();fireCooldown=.24;
  const forward=new THREE.Vector3(Math.sin(player.rotation.y),0,Math.cos(player.rotation.y));
  let target=null,best=24;
