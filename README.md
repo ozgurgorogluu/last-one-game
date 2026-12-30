@@ -6,7 +6,7 @@ This branch is the Unity rebuild. The older browser prototype remains on `main`.
 - Unity 6 project foundation with URP, Netcode for GameObjects and Unity Transport.
 - Server-owned match phases: waiting, countdown, running and finished.
 - Replicated match clock, alive-player count and winner client ID.
-- Last-player-standing match completion check.
+- Last-player-standing match completion check.\n- Server-side placement assignment when a contestant is eliminated; winner receives place 1. Add `PlayerPlacement` to the player prefab for replicated placement values.
 - Third-person player movement, gravity and jump.
 - Server-issued knockback signal and owner-side CharacterController impulse response for moving-hazard impacts.
 - Basic client spectator camera that activates after the local player has spawned and is later eliminated; can cycle through remaining players.\n- Smoothed third-person camera with sphere-cast wall avoidance; configure its collision mask to exclude the player layer.
@@ -23,7 +23,7 @@ This branch is the Unity rebuild. The older browser prototype remains on `main`.
 4. Create a scene named `Arena_Prototype`.
 5. Add an empty GameObject named `ArenaBuilder`; attach `ArenaGreyboxBuilder`.
 6. Add `CinematicArenaDressing` and `CinematicObstacleCourse` to the arena scene object. They generate the lighting, perimeter structures, 50 spawn markers, sweeper gates, jump lane, bridge and suspended obstacle gate. These are procedural prototypes; online obstacle synchronization still requires validation.\n8. Add a `NetworkManager` GameObject and `UnityTransport`; attach `LastOneNetworkBootstrap`, `LastOneMatchManager` and `PlayerSpawnRing`.
-14. Create a player prefab with `NetworkObject`, `NetworkTransform`, `CharacterController`, `NetworkPlayerMotor`, `NetworkKnockbackReceiver`, `OwnerCameraBinder` and `ContestantCharacterVisual`. The visual component generates a modular armored sci-fi contestant with a palette variation per network owner and simple run-cycle limb motion; it is prototype procedural art, not a final scanned/animated character asset. Assign it as the NetworkManager Player Prefab.
+14. Create a player prefab with `NetworkObject`, `NetworkTransform`, `CharacterController`, `NetworkPlayerMotor`, `NetworkKnockbackReceiver`, `OwnerCameraBinder`, `ContestantCharacterVisual` and `PlayerPlacement`. The visual component generates a modular armored sci-fi contestant with a palette variation per network owner and simple run-cycle limb motion; it is prototype procedural art, not a final scanned/animated character asset. Assign it as the NetworkManager Player Prefab.
 14. Add a scene-level spectator camera object with a Camera and `SpectatorCameraController`; assign the camera if it is not found automatically. A UI button can call `CycleTarget()` to switch between remaining players. This is a basic follow-camera foundation and still needs multiplayer/device validation.
 14. Add a Canvas with TextMeshPro labels and an elimination panel. Attach `MatchHudController` to a scene object and assign the phase, timer, alive, result and elimination UI references. Optionally assign separate waiting and match-finished panels; the controller toggles them from the replicated match phase. Connect the spectator-next button to `CycleSpectatorTarget()`.
 14. For mobile UI, create a Canvas with a circular joystick background and handle. Attach `MobileGameInput` to the background and assign its handle. Add a jump button and attach `MobileJumpButton` to it. It forwards the touch press only to the local player's motor.
