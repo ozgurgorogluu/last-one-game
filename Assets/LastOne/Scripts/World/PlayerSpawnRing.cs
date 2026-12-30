@@ -29,7 +29,15 @@ namespace LastOne
                 || client.PlayerObject == null) return;
 
             int count = Mathf.Max(1, NetworkManager.ConnectedClientsIds.Count);
-            int index = 0;\n            for (int i = 0; i < NetworkManager.ConnectedClientsIds.Count; i++)\n                if (NetworkManager.ConnectedClientsIds[i] == clientId) { index = i; break; }
+            int index = 0;
+            for (int i = 0; i < NetworkManager.ConnectedClientsIds.Count; i++)
+            {
+                if (NetworkManager.ConnectedClientsIds[i] == clientId)
+                {
+                    index = i;
+                    break;
+                }
+            }
             float angle = (index / (float)count) * Mathf.PI * 2f;
             Vector3 position = transform.position + new Vector3(Mathf.Cos(angle) * radius, height, Mathf.Sin(angle) * radius);
             client.PlayerObject.transform.SetPositionAndRotation(position, Quaternion.LookRotation(-position.normalized, Vector3.up));
