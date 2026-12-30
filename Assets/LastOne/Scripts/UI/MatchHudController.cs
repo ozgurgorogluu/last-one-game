@@ -75,7 +75,7 @@ namespace LastOne
             if (standingsLabel == null || manager.Phase.Value != MatchPhase.Finished) return;
             StringBuilder text = new StringBuilder("MAÇ SIRALAMASI");
             foreach (MatchResultEntry entry in manager.Results.OrderBy(item => item.Place))
-                text.Append("\\n").Append(entry.Place).Append(". OYUNCU ").Append(entry.ClientId);
+                text.Append('\n').Append(entry.Place).Append(". OYUNCU ").Append(entry.ClientId);
             standingsLabel.text = text.ToString();
         }
 
