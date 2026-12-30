@@ -134,7 +134,7 @@ namespace LastOne
 
         private void Update()
         {
-            transform.RotateAround(transform.parent.position, Vector3.up, speed * Time.deltaTime);
+            transform.Rotate(Vector3.up, speed * Time.deltaTime, Space.World);
         }
     }
 }
