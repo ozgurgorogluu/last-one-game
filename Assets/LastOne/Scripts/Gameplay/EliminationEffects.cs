@@ -3,13 +3,11 @@ using UnityEngine;
 
 namespace LastOne
 {
-    /// <summary>Plays local elimination particles/audio on every connected client.</summary>
+    /// <summary>Plays the configured elimination effect locally on every connected client.</summary>
     [RequireComponent(typeof(NetworkObject))]
     public sealed class EliminationEffects : NetworkBehaviour
     {
-        [SerializeField] private ParticleSystem eliminationPrefab;
-        [SerializeField] private AudioClip eliminationSound;
-        [SerializeField, Range(0f, 1f)] private float soundVolume = 0.8f;
+        [SerializeField] private GameObject eliminationEffectPrefab;
 
         public void PlayFromServer()
         {
@@ -20,16 +18,10 @@ namespace LastOne
         [ClientRpc]
         private void PlayEliminationClientRpc(Vector3 position)
         {
-            if (eliminationPrefab != null)
-            {
-                ParticleSystem effect = Instantiate(eliminationPrefab, position, Quaternion.identity);
-                float lifetime = effect.main.duration + effect.main.startLifetime.constantMax;
-                Destroy(effect.gameObject, Mathf.Max(1f, lifetime));
-                effect.Play();
-            }
+            if (eliminationEffectPrefab == null) return;
 
-            if (eliminationSound != null)
-                AudioSource.PlayClipAtPoint(eliminationSound, position, soundVolume);
+            GameObject effect = Instantiate(eliminationEffectPrefab, position, Quaternion.identity);
+            Destroy(effect, 5f);
         }
     }
 }
