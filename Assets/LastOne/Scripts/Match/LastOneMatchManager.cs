@@ -12,6 +12,8 @@ namespace LastOne
             MatchPhase.Waiting, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         public NetworkVariable<float> MatchClock = new(
             0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        public NetworkVariable<float> CountdownClock = new(
+            0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         public NetworkVariable<int> AlivePlayers = new(
             0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         public NetworkVariable<ulong> WinnerClientId = new(
@@ -38,13 +40,16 @@ namespace LastOne
                     if (AlivePlayers.Value >= minimumPlayers)
                     {
                         countdown = countdownSeconds;
+                        CountdownClock.Value = countdown;
                         Phase.Value = MatchPhase.Countdown;
                     }
                     break;
                 case MatchPhase.Countdown:
                     countdown -= Time.deltaTime;
+                    CountdownClock.Value = Mathf.Max(0f, countdown);
                     if (NetworkManager.ConnectedClientsIds.Count < minimumPlayers)
                     {
+                        CountdownClock.Value = 0f;
                         Phase.Value = MatchPhase.Waiting;
                         break;
                     }
@@ -84,6 +89,7 @@ namespace LastOne
         {
             if (!IsServer) return;
             MatchClock.Value = 0f;
+            CountdownClock.Value = 0f;
             AlivePlayers.Value = NetworkManager != null ? NetworkManager.ConnectedClientsIds.Count : 0;
             WinnerClientId.Value = ulong.MaxValue;
             Phase.Value = MatchPhase.Waiting;
