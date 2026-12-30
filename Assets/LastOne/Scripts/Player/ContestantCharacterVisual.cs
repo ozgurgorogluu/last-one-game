@@ -75,6 +75,8 @@ namespace LastOne
             LimbPart(rightArm, "Right armored arm", new Vector3(0, -.32f, 0), new Vector3(.22f, .43f, .23f), suitMaterial);
             LimbPart(leftArm, "Left shoulder guard", new Vector3(0, -.03f, 0), new Vector3(.34f, .2f, .3f), metal);
             LimbPart(rightArm, "Right shoulder guard", new Vector3(0, -.03f, 0), new Vector3(.34f, .2f, .3f), metal);
+            LimbPart(leftArm, "Left forearm armor", new Vector3(0, -.48f, -.105f), new Vector3(.25f, .22f, .12f), metal);
+            LimbPart(rightArm, "Right forearm armor", new Vector3(0, -.48f, -.105f), new Vector3(.25f, .22f, .12f), metal);
             LimbPart(leftArm, "Left glove", new Vector3(0, -.64f, 0), new Vector3(.2f, .17f, .21f), dark);
             LimbPart(rightArm, "Right glove", new Vector3(0, -.64f, 0), new Vector3(.2f, .17f, .21f), dark);
 
@@ -82,8 +84,14 @@ namespace LastOne
             rightLeg = LimbPivot("Right leg pivot", new Vector3(.2f, .65f, 0));
             LimbPart(leftLeg, "Left leg armor", new Vector3(0, -.28f, 0), new Vector3(.24f, .43f, .27f), dark);
             LimbPart(rightLeg, "Right leg armor", new Vector3(0, -.28f, 0), new Vector3(.24f, .43f, .27f), dark);
+            LimbPart(leftLeg, "Left knee guard", new Vector3(0, -.16f, -.145f), new Vector3(.25f, .2f, .12f), metal);
+            LimbPart(rightLeg, "Right knee guard", new Vector3(0, -.16f, -.145f), new Vector3(.25f, .2f, .12f), metal);
             LimbPart(leftLeg, "Left boot", new Vector3(0, -.56f, -.07f), new Vector3(.27f, .16f, .4f), metal);
             LimbPart(rightLeg, "Right boot", new Vector3(0, -.56f, -.07f), new Vector3(.27f, .16f, .4f), metal);
+            LimbPart(leftLeg, "Left boot sole", new Vector3(0, -.65f, -.09f), new Vector3(.29f, .07f, .43f), dark);
+            LimbPart(rightLeg, "Right boot sole", new Vector3(0, -.65f, -.09f), new Vector3(.29f, .07f, .43f), dark);
+            Part(PrimitiveType.Cube, "Left shoulder status light", new Vector3(-.61f, 1.49f, -.02f), new Vector3(.07f, .12f, .22f), glow);
+            Part(PrimitiveType.Cube, "Right shoulder status light", new Vector3(.61f, 1.49f, -.02f), new Vector3(.07f, .12f, .22f), glow);
         }
 
         private void Update()
@@ -143,6 +151,11 @@ namespace LastOne
         {
             Shader shader = Shader.Find("Universal Render Pipeline/Lit");
             if (shader == null) shader = Shader.Find("Standard");
+            if (shader == null)
+            {
+                Debug.LogError("LAST ONE: No compatible character material shader found.");
+                return new Material(Shader.Find("Sprites/Default"));
+            }
             Material material = new Material(shader);
             material.color = color;
             if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
