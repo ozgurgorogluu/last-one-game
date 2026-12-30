@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>LAST ONE — Playable Preview</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090d12;color:#fff;font-family:Inter,system-ui,Arial;touch-action:none}
+#game{position:fixed;inset:0}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;padding:env(safe-area-inset-top) 16px 16px}
+.top{display:flex;justify-content:space-between;align-items:flex-start}.brand{font-weight:900;letter-spacing:.22em;font-size:14px}.sub{font-size:10px;color:#9aa6b4;letter-spacing:.18em;margin-top:4px}
+.pill{background:#101923c9;border:1px solid #52617188;border-radius:12px;padding:9px 12px;font-size:12px;backdrop-filter:blur(8px)}
+#status{position:absolute;top:65px;left:16px}.stats{display:flex;gap:8px}
+#center{position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);text-align:center;text-shadow:0 3px 20px #000}
+#center strong{font-size:clamp(22px,5vw,38px);letter-spacing:.12em}
+#center small{display:block;color:#c2cbd4;margin-top:8px;letter-spacing:.12em}
+#start{pointer-events:auto;border:1px solid #ffbf46;background:linear-gradient(135deg,#f4a72d,#c96d12);color:#111;font-weight:900;letter-spacing:.12em;padding:14px 24px;border-radius:10px;margin-top:20px}
+#controls{position:absolute;bottom:25px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:end}
+#stick{width:116px;height:116px;border-radius:50%;background:#d8e3ef18;border:1px solid #d8e3ef66;pointer-events:auto;position:relative;backdrop-filter:blur(5px)}
+#knob{position:absolute;width:48px;height:48px;border-radius:50%;background:#dce5edaa;border:1px solid #fff;left:33px;top:33px}
+#jump{pointer-events:auto;width:78px;height:78px;border-radius:50%;border:1px solid #ffd06b;background:#d98c1acc;color:#fff;font-weight:900;letter-spacing:.08em}
+#hint{position:absolute;bottom:150px;left:50%;transform:translateX(-50%);font-size:11px;color:#c1cbd4;white-space:nowrap;text-shadow:0 2px 8px #000}
+#progress{height:4px;width:100%;background:#ffffff22;border-radius:9px;margin-top:8px;overflow:hidden}#bar{height:100%;width:100%;background:#ffb638}
+@media(min-width:800px){#controls{left:40px;right:40px;bottom:30px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud">
+ <div class="top"><div><div class="brand">LAST ONE</div><div class="sub">SURVIVAL ARENA · PLAYABLE PREVIEW</div></div><div class="stats"><div class="pill">ALIVE <b id="alive">1</b></div><div class="pill">TIME <b id="time">00:00</b></div></div></div>
+ <div id="status" class="pill">ROUND 01 · TRAINING</div>
+ <div id="center"><strong id="headline">LAST ONE</strong><small id="message">ARENA SURVIVAL TEST</small><button id="start">OYUNA BAŞLA</button></div>
+ <div id="hint">SOL JOYSTICK İLE HAREKET ET · SAĞDAN ZIPLA</div>
+ <div id="controls"><div id="stick"><div id="knob"></div></div><button id="jump">ZIPLA</button></div>
+ <div style="position:absolute;bottom:8px;left:16px;right:16px"><div id="progress"><div id="bar"></div></div></div>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const mount=document.querySelector('#game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x090e15);scene.fog=new THREE.Fog(0x090e15,45,125);
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,250);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0x9bb6d0,0x25201a,1.45));
+const key=new THREE.DirectionalLight(0xffd5a0,3.0);key.position.set(-25,38,18);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);
+const fill=new THREE.PointLight(0x2d7fa8,35,90);fill.position.set(22,12,-18);scene.add(fill);
+const mat=(c,m=0,r=.65)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
+const concrete=mat(0x343d45,.35,.85), dark=mat(0x111a22,.72,.38), yellow=mat(0xe5a32c,.55,.4), steel=mat(0x697783,.8,.3), red=mat(0xa63a2d,.3,.5);
+function box(x,y,z,sx,sy,sz,material,shadow=true){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;scene.add(o);return o}
+const floor=new THREE.Mesh(new THREE.CylinderGeometry(53,53,2,96),concrete);floor.position.y=-1;floor.receiveShadow=true;scene.add(floor);
+const grid=new THREE.GridHelper(106,42,0x71808b,0x4c5963);grid.position.y=.02;scene.add(grid);
+for(let i=0;i<24;i++){const a=i*Math.PI*2/24,x=Math.sin(a)*54,z=Math.cos(a)*54;const wall=box(x,2,z,5,4,1.2,dark);wall.rotation.y=a;const stripe=box(x,3.55,z,5,.18,1.25,yellow);stripe.rotation.y=a;}
+for(let i=0;i<8;i++){const a=i*Math.PI/4,x=Math.sin(a)*34,z=Math.cos(a)*34;const p=box(x,1.3,z,8,2.6,8,steel);p.rotation.y=a*.4;box(x,2.65,z,7.5,.18,7.5,yellow);}
+const tower=box(0,7,0,9,14,9,dark);for(let y=1;y<14;y+=3)box(0,y,4.58,8,.16,.18,yellow,false);
+const beams=[];
+for(let i=0;i<8;i++){const a=i*Math.PI/4,x=Math.cos(a)*25,z=Math.sin(a)*25;box(x,.25,z,7,.5,7,dark);const arm=box(x,1.5,z,12,.55,.9,yellow);arm.userData={pivot:new THREE.Vector3(x,1.5,z),speed:(i%2?1:-1)*(0.55+i*.035)};beams.push(arm);}
+for(let i=0;i<18;i++){const a=i*Math.PI*2/18,r=43+(i%3)*2;const x=Math.sin(a)*r,z=Math.cos(a)*r;box(x,1.7,z,1.3,3.4,1.3,steel);box(x,3.5,z,1.6,.25,1.6,red);}
+const avatar=new THREE.Group();scene.add(avatar);
+const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.95,6,12),mat(0x263f54,.35,.35));body.position.y=1.15;body.castShadow=true;avatar.add(body);
+const visor=new THREE.Mesh(new THREE.SphereGeometry(.36,20,14),mat(0x9bb9c8,.7,.18));visor.scale.set(1,.72,.7);visor.position.set(0,1.85,.18);avatar.add(visor);
+for(const side of [-1,1]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.55,4,8),dark);leg.position.set(side*.23,.42,0);avatar.add(leg);}
+avatar.position.set(0,0,42);
+const shadow=new THREE.Mesh(new THREE.CircleGeometry(1,24),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.32}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.03;scene.add(shadow);
+let running=false,elapsed=0,velocityY=0,onGround=true,moveX=0,moveY=0,zoneRadius=51;
+const ring=new THREE.Mesh(new THREE.TorusGeometry(1,.18,8,120),new THREE.MeshBasicMaterial({color:0xff9e2c}));ring.rotation.x=Math.PI/2;ring.position.y=.22;scene.add(ring);
+const start=document.querySelector('#start'),center=document.querySelector('#center'),headline=document.querySelector('#headline'),message=document.querySelector('#message');
+start.onclick=()=>{running=true;elapsed=0;center.style.display='none';avatar.position.set(0,0,42);};
+function jump(){if(running&&onGround){velocityY=9.2;onGround=false;}}
+document.querySelector('#jump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
+const stick=document.querySelector('#stick'),knob=document.querySelector('#knob');let pointer=null;
+stick.addEventListener('pointerdown',e=>{pointer=e.pointerId;stick.setPointerCapture(pointer);moveStick(e)});
+stick.addEventListener('pointermove',e=>{if(e.pointerId===pointer)moveStick(e)});
+function moveStick(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),k=Math.min(1,44/(len||1));moveX=dx*k/44;moveY=-dy*k/44;knob.style.transform=`translate(${moveX*40}px,${-moveY*40}px)`;}
+function resetStick(){pointer=null;moveX=moveY=0;knob.style.transform='translate(0,0)'}
+stick.addEventListener('pointerup',resetStick);stick.addEventListener('pointercancel',resetStick);
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.code==='Space')jump()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function update(dt){if(!running)return;elapsed+=dt;
+ let ix=moveX+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iz=moveY+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);const len=Math.hypot(ix,iz);if(len>1){ix/=len;iz/=len;}
+ const speed=11;avatar.position.x+=ix*speed*dt;avatar.position.z-=iz*speed*dt;
+ avatar.position.x=THREE.MathUtils.clamp(avatar.position.x,-50,50);avatar.position.z=THREE.MathUtils.clamp(avatar.position.z,-50,50);
+ if(len>.08)avatar.rotation.y=Math.atan2(ix,-iz);
+ velocityY-=23*dt;avatar.position.y+=velocityY*dt;if(avatar.position.y<=0){avatar.position.y=0;velocityY=0;onGround=true;}
+ shadow.position.set(avatar.position.x,.04,avatar.position.z);
+ beams.forEach(b=>{b.rotation.y+=b.userData.speed*dt;});
+ zoneRadius=Math.max(8,51-elapsed*.16);ring.scale.set(zoneRadius,zoneRadius,zoneRadius);
+ const dx=avatar.position.x,dz=avatar.position.z;if(Math.hypot(dx,dz)>zoneRadius){running=false;headline.textContent='ELENDİN';message.textContent='GÜVENLİ ALANIN DIŞINDA KALDIN';start.textContent='TEKRAR DENE';center.style.display='block';}
+ // Collision with rotating arms: close proximity to hazard platform
+ for(const b of beams){const p=b.userData.pivot;if(Math.hypot(avatar.position.x-p.x,avatar.position.z-p.z)<3.1&&avatar.position.y<2.2){running=false;headline.textContent='ELENDİN';message.textContent='ENGELE ÇARPTIN';start.textContent='TEKRAR DENE';center.style.display='block';break;}}
+ document.querySelector('#time').textContent=new Date(elapsed*1000).toISOString().slice(14,19);
+ document.querySelector('#bar').style.width=(zoneRadius/51*100)+'%';
+}
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);update(dt);
+ const target=new THREE.Vector3(avatar.position.x,avatar.position.y+1.1,avatar.position.z);
+ const desired=new THREE.Vector3(avatar.position.x,avatar.position.y+6.2,avatar.position.z+10.5);
+ camera.position.lerp(desired,1-Math.exp(-5*dt));camera.lookAt(target);
+ renderer.render(scene,camera);}
+animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
