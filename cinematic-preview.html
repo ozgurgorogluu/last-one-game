@@ -23,11 +23,29 @@ const hazards=[];for(let i=0;i<4;i++){let g=new THREE.Group();g.position.set(Mat
 // raised platforms, some with warning lights
 for(let i=0;i<10;i++){let a=i/10*Math.PI*2;let p=new THREE.Mesh(new THREE.BoxGeometry(3.2,.7,3.2),mat(0x354452,.8,.32));p.position.set(Math.cos(a)*14,.2,Math.sin(a)*14);p.rotation.y=a;p.castShadow=true;p.receiveShadow=true;scene.add(p);let edge=new THREE.Mesh(new THREE.BoxGeometry(3.25,.08,3.25),mat(0xff762e,.4,.3));edge.position.copy(p.position);edge.position.y=.58;scene.add(edge)}
 // player
-const player=new THREE.Group();const suit=mat(0x263b50,.35,.35),visor=new THREE.MeshStandardMaterial({color:0x8ccfff,metalness:.8,roughness:.12,emissive:0x17466d,emissiveIntensity:.45});
-const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.95,8,16),suit);body.position.y=1.15;body.castShadow=true;player.add(body);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.38,24,20),mat(0x9baaba,.45,.25));head.position.y=2;head.castShadow=true;player.add(head);
-const face=new THREE.Mesh(new THREE.BoxGeometry(.5,.16,.12),visor);face.position.set(0,2.02,-.31);player.add(face);
-for(let x of [-.25,.25]){let leg=new THREE.Mesh(new THREE.CylinderGeometry(.14,.18,.75,12),mat(0x121d28,.45,.5));leg.position.set(x,.42,0);leg.castShadow=true;player.add(leg)}
+const player=new THREE.Group();
+const armor=mat(0x26394d,.78,.25), darkArmor=mat(0x0c1722,.82,.3), silver=mat(0x879aaa,.88,.2);
+const glow=new THREE.MeshStandardMaterial({color:0x52baff,emissive:0x168cff,emissiveIntensity:2.4,metalness:.65,roughness:.18});
+function part(geo,material,x,y,z,rx=0,ry=0,rz=0){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;player.add(m);return m}
+part(new THREE.CylinderGeometry(.34,.43,.92,8),darkArmor,0,1.12,0);
+part(new THREE.BoxGeometry(.82,.82,.43),armor,0,1.28,-.02);
+part(new THREE.BoxGeometry(.55,.24,.12),silver,0,1.48,-.27);
+part(new THREE.BoxGeometry(.18,.44,.08),glow,0,1.23,-.29);
+part(new THREE.SphereGeometry(.34,20,16),silver,0,2.02,0);
+part(new THREE.BoxGeometry(.54,.17,.13),glow,0,2.03,-.29);
+part(new THREE.BoxGeometry(.52,.14,.36),darkArmor,0,2.27,.02);
+part(new THREE.BoxGeometry(.42,.42,.3),darkArmor,0,1.78,.2);
+for(const s of [-1,1]){
+ part(new THREE.SphereGeometry(.29,16,12),silver,s*.55,1.55,0,0,0,s*.12);
+ part(new THREE.BoxGeometry(.34,.22,.42),armor,s*.57,1.48,-.02,0,0,s*-.18);
+ part(new THREE.CylinderGeometry(.13,.17,.66,10),darkArmor,s*.58,1.03,0,0,0,s*-.08);
+ part(new THREE.SphereGeometry(.18,12,10),silver,s*.6,.68,0);
+ part(new THREE.CylinderGeometry(.15,.19,.78,10),armor,s*.23,.39,0);
+ part(new THREE.BoxGeometry(.3,.2,.48),darkArmor,s*.23,.12,-.08);
+ part(new THREE.BoxGeometry(.12,.12,.08),glow,s*.55,1.55,-.23);
+}
+part(new THREE.BoxGeometry(.58,.7,.22),darkArmor,0,1.25,.31);
+part(new THREE.BoxGeometry(.68,.16,.18),silver,0,1.57,.34);
 player.position.set(0,0,5);scene.add(player);
 const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.code==='Space')jump()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 let vy=0,onGround=true,started=false,ended=false,remaining=90;function jump(){if(onGround){vy=8;onGround=false}}
