@@ -40,7 +40,9 @@ namespace LastOne
             if (match != null)
             {
                 SetText(phaseLabel, PhaseText(match.Phase.Value));
-                SetText(timerLabel, FormatTime(match.MatchClock.Value));
+                SetText(timerLabel, match.Phase.Value == MatchPhase.Countdown
+                    ? Mathf.CeilToInt(match.CountdownClock.Value).ToString("0")
+                    : FormatTime(match.MatchClock.Value));
                 SetText(aliveLabel, "KALAN: " + match.AlivePlayers.Value);
                 UpdateResult(match, network);
             }
