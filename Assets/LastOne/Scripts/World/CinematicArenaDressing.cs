@@ -47,7 +47,9 @@ namespace LastOne
             warmGlow = MakeMaterial(warm, 0.35f, 0.22f, warm * 2.2f);
 
             BuildConcentricArenaRings();
+            BuildArenaMarkings();
             BuildCentralMonument();
+            BuildTowerDetails();
             BuildPerimeterTrusses();
             BuildSpawnPads();
             BuildArenaLighting();
@@ -70,6 +72,30 @@ namespace LastOne
             }
         }
 
+        private void BuildArenaMarkings()
+        {
+            // Radial lane dividers and numbered-sector style markers make the
+            // playable surface read clearly from the third-person camera.
+            for (int i = 0; i < 16; i++)
+            {
+                float a = i * Mathf.PI * 2f / 16f;
+                Vector3 direction = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                GameObject lane = CreatePrimitive(PrimitiveType.Cube, "Radial deck lane",
+                    direction * (arenaRadius * 0.56f) + Vector3.up * 0.075f,
+                    new Vector3(0.12f, 0.035f, arenaRadius * 0.38f), i % 2 == 0 ? blueGlow : redMat);
+                lane.transform.rotation = Quaternion.Euler(0f, -a * Mathf.Rad2Deg, 0f);
+            }
+
+            for (int i = 0; i < 32; i++)
+            {
+                float a = i * Mathf.PI * 2f / 32f;
+                Vector3 p = new Vector3(Mathf.Cos(a), 0.16f, Mathf.Sin(a)) * (arenaRadius * 0.63f);
+                GameObject block = CreatePrimitive(PrimitiveType.Cube, "Outer deck hazard chevron",
+                    p, new Vector3(1.25f, 0.08f, 0.42f), i % 2 == 0 ? warmGlow : steelMat);
+                block.transform.rotation = Quaternion.Euler(0f, -a * Mathf.Rad2Deg, 0f);
+            }
+        }
+
         private void BuildCentralMonument()
         {
             CreatePrimitive(PrimitiveType.Cylinder, "Monument foundation",
@@ -88,6 +114,35 @@ namespace LastOne
                 brace.transform.rotation = Quaternion.Euler(0f, -a * Mathf.Rad2Deg, 0f);
                 CreatePrimitive(PrimitiveType.Cube, "Tower illuminated panel",
                     p + Vector3.up * 1.5f, new Vector3(0.82f, 2.2f, 0.18f), i % 2 == 0 ? warmGlow : blueGlow);
+            }
+        }
+
+        private void BuildTowerDetails()
+        {
+            // Layered armor ribs, access platforms and beacon fins give the
+            // central tower a stronger industrial silhouette.
+            for (int level = 0; level < 4; level++)
+            {
+                float y = 3f + level * 2.45f;
+                CreateRing(7.1f + level * 0.35f, 0.22f, y, level % 2 == 0 ? steelMat : warmGlow,
+                    "Tower armor collar " + level);
+                for (int i = 0; i < 8; i++)
+                {
+                    float a = i * Mathf.PI * 2f / 8f;
+                    Vector3 p = new Vector3(Mathf.Cos(a), y, Mathf.Sin(a)) * 7.5f;
+                    GameObject rib = CreatePrimitive(PrimitiveType.Cube, "Tower armor rib",
+                        p, new Vector3(0.34f, 1.6f, 0.48f), steelMat);
+                    rib.transform.rotation = Quaternion.Euler(0f, -a * Mathf.Rad2Deg, 0f);
+                }
+            }
+
+            for (int i = 0; i < 4; i++)
+            {
+                float a = i * Mathf.PI * 0.5f + Mathf.PI * 0.25f;
+                Vector3 p = new Vector3(Mathf.Cos(a), 16.2f, Mathf.Sin(a)) * 10.2f;
+                GameObject fin = CreatePrimitive(PrimitiveType.Cube, "Tower crown beacon fin",
+                    p, new Vector3(0.5f, 5.2f, 0.7f), i % 2 == 0 ? redMat : blueGlow);
+                fin.transform.rotation = Quaternion.Euler(0f, -a * Mathf.Rad2Deg, 0f);
             }
         }
 
@@ -205,6 +260,11 @@ namespace LastOne
         {
             Shader shader = Shader.Find("Universal Render Pipeline/Lit");
             if (shader == null) shader = Shader.Find("Standard");
+            if (shader == null)
+            {
+                Debug.LogError("LAST ONE: No compatible material shader found. Check URP package setup.");
+                return null;
+            }
             var material = new Material(shader);
             material.color = color;
             if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metal);
