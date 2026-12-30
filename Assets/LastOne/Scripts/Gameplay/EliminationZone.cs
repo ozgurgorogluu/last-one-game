@@ -22,6 +22,8 @@ namespace LastOne
             // spectator mode, placement tracking and reconnect-safe match records.
             LastOneMatchManager manager = FindFirstObjectByType<LastOneMatchManager>();
             if (manager != null) manager.RegisterElimination(player.OwnerClientId);
+            EliminationEffects effects = player.GetComponent<EliminationEffects>();
+            if (effects != null) effects.PlayFromServer();
             player.Despawn(true);
         }
     }
