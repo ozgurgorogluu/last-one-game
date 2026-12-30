@@ -59,6 +59,14 @@ for(const x of [-6.65,6.65]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.35
 // Decorative side banners and floating course pylons
 for(let z=-12;z>-280;z-=24){for(const x of [-9,9]){const pole=new THREE.Mesh(new THREE.BoxGeometry(.35,5,.35),white);pole.position.set(x,2.2,z);course.add(pole);const flag=new THREE.Mesh(new THREE.BoxGeometry(2.3,1.1,.12),x<0?pink:cyan);flag.position.set(x+(x<0?1:-1),3.8,z);course.add(flag)}}
 const obstacles=[];
+const pickups=[];
+const goldMat=new THREE.MeshStandardMaterial({color:0xffd84d,metalness:.72,roughness:.22,emissive:0x6b4300,emissiveIntensity:.35});
+for(let i=0;i<14;i++){
+  const x=[-4,0,4,(i%2?2:-2)][i%4],z=-22-i*17;
+  const coin=new THREE.Mesh(new THREE.TorusGeometry(.38,.13,10,20),goldMat);
+  coin.position.set(x,1.25,z);coin.castShadow=true;course.add(coin);
+  pickups.push({mesh:coin,taken:false,baseY:1.25,phase:i*.7});
+}
 function block(x,z,w,d,h,color,kind='block'){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),color);m.position.set(x,h/2,z);m.castShadow=true;m.receiveShadow=true;course.add(m);obstacles.push({mesh:m,x,z,w,d,h,kind,baseX:x});return m}
 for(let i=0;i<17;i++){const z=-14-i*14; if(i%3===0){block(0,z,1.1,1.1,2.3,pink,'spinner');const arm=new THREE.Mesh(new THREE.BoxGeometry(10,.38,.55),lime);arm.position.set(0,1.15,z);arm.castShadow=true;course.add(arm);obstacles.push({mesh:arm,x:0,z,w:10,d:.55,h:.38,kind:'bar',rot:true})}else if(i%3===1){block(-2.9,z,3.2,2.1,1.4,cyan);block(2.9,z,3.2,2.1,1.4,pink)}else{block(-3.8,z,2.5,1.4,2.2,purple);block(3.8,z,2.5,1.4,2.2,lime);const gate=block(0,z,2.1,1.4,1.1,pink,'moving');gate.userData.range=2.4}}
 const finish=new THREE.Mesh(new THREE.BoxGeometry(13,.22,1.4),lime);finish.position.set(0,.04,-272);course.add(finish);
@@ -69,7 +77,7 @@ const bots=[];const colors=[0x56e7ff,0xc8ff45,0x9275f7,0xffa94d,0xff6cba,0x55d6a
 for(let i=0;i<19;i++){const b=makeRunner(colors[i%colors.length]);b.position.set((Math.random()*9-4.5),0,2+Math.random()*7);scene.add(b);bots.push({mesh:b,progress:0,alive:true,lane:(Math.random()*9-4.5),speed:.072+Math.random()*.025,phase:Math.random()*8})}
 let state='menu',playerX=0,playerZ=3,vy=0,onGround=true,progress=0,round=1,alive=20,elapsed=0,last=0,toastTimer=0,coinCount=0;
 const $=id=>document.getElementById(id);function showToast(t){$('toast').textContent=t;$('toast').style.opacity=1;toastTimer=1.25}
-function start(){state='play';$('menu').style.display='none';$('pauseMenu').style.display='none';$('pauseBtn').style.display='block';$('hud').style.display='flex';$('progress').style.display='block';$('controls').style.display='flex';playerX=0;playerZ=3;vy=0;progress=0;round=1;alive=20;elapsed=0;coinCount=0;$('coins').textContent='0';bots.forEach((b,i)=>{b.alive=true;b.progress=0;b.mesh.visible=true;b.mesh.position.set((i%5-2)*1.9,0,2+Math.floor(i/5)*2.2)});showToast('HAZIR… BAŞLA!')}
+function start(){state='play';$('menu').style.display='none';$('pauseMenu').style.display='none';$('pauseBtn').style.display='block';$('pauseBtn').textContent='Ⅱ';$('hud').style.display='flex';$('progress').style.display='block';$('controls').style.display='flex';playerX=0;playerZ=3;vy=0;progress=0;round=1;alive=20;elapsed=0;coinCount=0;$('coins').textContent='0';bots.forEach((b,i)=>{b.alive=true;b.progress=0;b.mesh.visible=true;b.mesh.position.set((i%5-2)*1.9,0,2+Math.floor(i/5)*2.2)});showToast('HAZIR… BAŞLA!')}
 $('start').addEventListener('click',start);
 
 $('pauseBtn').addEventListener('click',()=>{if(state==='play'){state='paused';$('pauseMenu').style.display='flex';$('controls').style.display='none';$('pauseBtn').textContent='▶'}});
@@ -85,6 +93,7 @@ function update(dt){if(state!=='play')return;elapsed+=dt;const step=dt/16.67;
 if(left)playerX-=.13*step;if(right)playerX+=.13*step;playerX=THREE.MathUtils.clamp(playerX,-5.7,5.7);
 vy-=.009*step;player.position.y+=vy*step;if(player.position.y<=0){player.position.y=0;vy=0;onGround=true}
 playerZ-=.105*step;progress=THREE.MathUtils.clamp((3-playerZ)/275,0,1);player.position.x=playerX;player.position.z=playerZ;
+for(const p of pickups){if(p.taken)continue;p.mesh.rotation.y+=.045*step;p.mesh.position.y=p.baseY+Math.sin(elapsed*.004+p.phase)*.13;if(Math.abs(playerZ-p.mesh.position.z)<1.15&&Math.abs(playerX-p.mesh.position.x)<.9){p.taken=true;p.mesh.visible=false;coinCount++;$('coins').textContent=coinCount;showToast('+1 ALTIN')}}
 for(const o of obstacles){if(o.rot)o.mesh.rotation.y=elapsed*.0018;if(o.kind==='moving')o.mesh.position.x=o.baseX+Math.sin(elapsed*.0018+o.z)*2.3;
 const dz=Math.abs(playerZ-o.z);if(dz<.85&&player.position.y<.85){let hit=false;if(o.kind==='bar')hit=Math.abs(playerX)<4.8;else if(o.kind==='moving')hit=Math.abs(playerX-o.mesh.position.x)<1.1;else hit=Math.abs(playerX-o.x)<o.w/2+.35;if(hit){finishGame(false);return}}}
 let count=1;for(const b of bots){if(!b.alive)continue;b.progress+=b.speed*step;const bz=3-b.progress*275;b.mesh.position.z=bz;b.mesh.position.x=b.lane+Math.sin(elapsed*.001+b.phase)*.45;b.mesh.rotation.z=Math.sin(elapsed*.008+b.phase)*.08;b.mesh.position.y=Math.abs(Math.sin(elapsed*.009+b.phase))*.07;
