@@ -35,6 +35,7 @@ namespace LastOne
             hazardOrange = hazardOrange != null ? hazardOrange : MakeEmission(new Color(1f, .22f, .035f));
             energyBlue = energyBlue != null ? energyBlue : MakeEmission(new Color(.04f, .35f, 1f));
 
+            BuildArenaSpotlightFrames();
             BuildSweepGate(new Vector3(-17f, 1.4f, -8f), 0f, 11f);
             BuildSweepGate(new Vector3(17f, 1.4f, 8f), 90f, 13f);
             BuildJumpLane(new Vector3(-22f, 0f, 17f));
@@ -59,8 +60,13 @@ namespace LastOne
                 new Vector3(armLength, .48f, .72f), darkSteel, pivot.transform);
             BoxCollider collider = arm.GetComponent<BoxCollider>();
             collider.isTrigger = false;
+            Cube("Sweeper luminous edge", new Vector3(armLength * .5f, .29f, -.39f),
+                new Vector3(armLength * .92f, .09f, .08f), hazardOrange, pivot.transform);
             Cube("Orange impact head", new Vector3(armLength - .6f, .12f, 0f),
                 new Vector3(1.1f, .9f, 1.15f), hazardOrange, pivot.transform);
+            GameObject beacon = Cube("Sweeper end beacon", new Vector3(armLength - .55f, .72f, 0f),
+                new Vector3(.28f, .18f, .28f), hazardOrange, pivot.transform);
+            beacon.AddComponent<ObstacleBeaconPulse>();
             pivot.AddComponent<ObstacleSweepAnimator>().Configure(yaw, 38f);
         }
 
@@ -117,6 +123,27 @@ namespace LastOne
             }
         }
 
+        private void BuildArenaSpotlightFrames()
+        {
+            // Four monumental frames silhouette the arena and make the course
+            // readable from the elevated spectator / overview camera.
+            for (int i = 0; i < 4; i++)
+            {
+                float a = i * Mathf.PI * .5f + Mathf.PI * .25f;
+                Vector3 radial = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                Vector3 center = radial * (arenaRadius * .88f) + Vector3.up * 8f;
+                GameObject post = Cube("Arena truss upright", center,
+                    new Vector3(1.1f, 16f, 1.1f), darkSteel);
+                post.transform.rotation = Quaternion.Euler(0f, -a * Mathf.Rad2Deg, 0f);
+                GameObject crossbar = Cube("Arena truss crossbar", center + Vector3.up * 7.5f,
+                    new Vector3(13f, .7f, .8f), darkSteel);
+                crossbar.transform.rotation = Quaternion.Euler(0f, -a * Mathf.Rad2Deg, 0f);
+                GameObject lightStrip = Cube("Arena truss energy strip", center + Vector3.up * 7.08f,
+                    new Vector3(10f, .12f, .12f), i % 2 == 0 ? energyBlue : hazardOrange);
+                lightStrip.transform.rotation = crossbar.transform.rotation;
+            }
+        }
+
         private void BuildSidePlatforms()
         {
             for (int i = 0; i < 12; i++)
@@ -146,6 +173,11 @@ namespace LastOne
         {
             Shader shader = Shader.Find("Universal Render Pipeline/Lit");
             if (shader == null) shader = Shader.Find("Standard");
+            if (shader == null)
+            {
+                Debug.LogError("LAST ONE: No compatible obstacle material shader found.");
+                return null;
+            }
             Material material = new Material(shader);
             material.color = color;
             if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
@@ -191,6 +223,30 @@ namespace LastOne
         {
             float angle = Mathf.Sin(Time.time * speed * Mathf.Deg2Rad + phase) * 32f;
             transform.localRotation = home * Quaternion.Euler(0f, 0f, angle);
+        }
+    }
+
+    public sealed class ObstacleBeaconPulse : MonoBehaviour
+    {
+        private Renderer targetRenderer;
+        private MaterialPropertyBlock block;
+        private float phase;
+        private static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
+
+        private void Awake()
+        {
+            targetRenderer = GetComponent<Renderer>();
+            block = new MaterialPropertyBlock();
+        }
+
+        private void Update()
+        {
+            if (targetRenderer == null) return;
+            phase += Time.deltaTime * 4f;
+            float pulse = .35f + .65f * (.5f + .5f * Mathf.Sin(phase));
+            targetRenderer.GetPropertyBlock(block);
+            block.SetColor(EmissionColor, new Color(1f, .12f, .025f) * pulse * 3f);
+            targetRenderer.SetPropertyBlock(block);
         }
     }
 
