@@ -1,8 +1,29 @@
 using Unity.Netcode;
 using UnityEngine;
+using Unity.Collections;
+using System;
 
 namespace LastOne
 {
+    public struct MatchResultEntry : INetworkSerializable, IEquatable<MatchResultEntry>
+    {
+        public ulong ClientId;
+        public int Place;
+
+        public MatchResultEntry(ulong clientId, int place)
+        {
+            ClientId = clientId;
+            Place = place;
+        }
+
+        public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+        {
+            serializer.SerializeValue(ref ClientId);
+            serializer.SerializeValue(ref Place);
+        }
+
+        public bool Equals(MatchResultEntry other) => ClientId == other.ClientId && Place == other.Place;
+    }
     public enum MatchPhase : byte { Waiting, Countdown, Running, Finished }
 
     /// <summary>Server-authoritative match lifecycle and last-player-standing check.</summary>
@@ -22,6 +43,8 @@ namespace LastOne
         [SerializeField, Min(2)] private int minimumPlayers = 2;
         [SerializeField, Min(1)] private float countdownSeconds = 5f;
         [SerializeField, Min(30)] private float matchDurationSeconds = 300f;
+
+        public NetworkList<MatchResultEntry> Results = new();
 
         private float countdown;
         private int nextEliminationPlace;
@@ -77,7 +100,11 @@ namespace LastOne
 
             PlayerPlacement placement = client.PlayerObject.GetComponent<PlayerPlacement>();
             if (placement != null && placement.Place.Value == 0)
-                placement.Place.Value = Mathf.Max(2, NetworkManager.ConnectedClientsIds.Count - nextEliminationPlace);
+            {
+                int place = Mathf.Max(2, NetworkManager.ConnectedClientsIds.Count - nextEliminationPlace);
+                placement.Place.Value = place;
+                Results.Add(new MatchResultEntry(clientId, place));
+            }
             nextEliminationPlace++;
         }
 
@@ -99,7 +126,14 @@ namespace LastOne
                 {
                     PlayerPlacement placement = winner.PlayerObject != null
                         ? winner.PlayerObject.GetComponent<PlayerPlacement>() : null;
-                    if (placement != null) placement.Place.Value = 1;
+                    if (placement != null)
+                    {
+                        placement.Place.Value = 1;
+                        bool alreadyRecorded = false;
+                        foreach (MatchResultEntry entry in Results)
+                            if (entry.ClientId == lastId) alreadyRecorded = true;
+                        if (!alreadyRecorded) Results.Add(new MatchResultEntry(lastId, 1));
+                    }
                 }
                 Phase.Value = MatchPhase.Finished;
             }
@@ -111,6 +145,7 @@ namespace LastOne
             MatchClock.Value = 0f;
             CountdownClock.Value = 0f;
             nextEliminationPlace = 0;
+            Results.Clear();
             AlivePlayers.Value = NetworkManager != null ? NetworkManager.ConnectedClientsIds.Count : 0;
             WinnerClientId.Value = ulong.MaxValue;
             Phase.Value = MatchPhase.Waiting;
