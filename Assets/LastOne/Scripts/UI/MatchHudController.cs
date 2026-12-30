@@ -15,6 +15,8 @@ namespace LastOne
         [SerializeField] private TMP_Text timerLabel;
         [SerializeField] private TMP_Text aliveLabel;
         [SerializeField] private TMP_Text resultLabel;
+        [SerializeField] private GameObject waitingPanel;
+        [SerializeField] private GameObject matchFinishedPanel;
 
         [Header("Elimination")]
         [SerializeField] private GameObject eliminatedPanel;
@@ -44,6 +46,10 @@ namespace LastOne
                     ? Mathf.CeilToInt(match.CountdownClock.Value).ToString("0")
                     : FormatTime(match.MatchClock.Value));
                 SetText(aliveLabel, "KALAN: " + match.AlivePlayers.Value);
+                if (waitingPanel != null)
+                    waitingPanel.SetActive(match.Phase.Value == MatchPhase.Waiting);
+                if (matchFinishedPanel != null)
+                    matchFinishedPanel.SetActive(match.Phase.Value == MatchPhase.Finished);
                 UpdateResult(match, network);
             }
 
@@ -81,8 +87,8 @@ namespace LastOne
             }
 
             string winnerText = winner == network.LocalClientId
-                ? "KAZANDIN!"
-                : "KAZANAN: OYUNCU " + winner;
+                ? "🏆 KAZANDIN!\nSON HAYATTA KALAN SENSİN"
+                : "🏆 KAZANAN: OYUNCU " + winner;
             SetText(resultLabel, winnerText);
         }
 
