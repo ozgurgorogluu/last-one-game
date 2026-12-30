@@ -22,8 +22,10 @@ namespace LastOne
             true, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         private Vector3 homePosition;
         private float timer;
+        private float fallElapsed;
         private float fallStartY;
         private bool falling;
+        private bool dropping;
 
         public override void OnNetworkSpawn()
         {
@@ -32,17 +34,16 @@ namespace LastOne
             ApplyVisibility(isVisible.Value);
         }
 
-        public override void OnNetworkDespawn()
-        {
-            isVisible.OnValueChanged -= OnVisibilityChanged;
-        }
+        public override void OnNetworkDespawn() => isVisible.OnValueChanged -= OnVisibilityChanged;
 
         private void OnCollisionEnter(Collision collision)
         {
             if (!IsServer || !IsSpawned || falling || !isVisible.Value) return;
             if (collision.collider.GetComponentInParent<NetworkObject>() == null) return;
             falling = true;
+            dropping = false;
             timer = warningDelay;
+            fallElapsed = 0f;
             fallStartY = transform.position.y;
         }
 
@@ -50,13 +51,17 @@ namespace LastOne
         {
             if (!IsServer || !IsSpawned || !falling) return;
 
-            timer -= Time.deltaTime;
-            if (timer > 0f) return;
+            if (!dropping)
+            {
+                timer -= Time.deltaTime;
+                if (timer > 0f) return;
+                dropping = true;
+            }
 
-            float progress = Mathf.Clamp01((warningDelay + fallDuration - timer) /
-                Mathf.Max(0.01f, fallDuration));
             if (isVisible.Value)
             {
+                fallElapsed += Time.deltaTime;
+                float progress = Mathf.Clamp01(fallElapsed / fallDuration);
                 transform.position = new Vector3(homePosition.x,
                     Mathf.Lerp(fallStartY, fallStartY - fallDistance, progress),
                     homePosition.z);
@@ -66,11 +71,16 @@ namespace LastOne
                     timer = respawnDelay;
                 }
             }
-            else if (timer <= -respawnDelay)
+            else
             {
-                transform.position = homePosition;
-                isVisible.Value = true;
-                falling = false;
+                timer -= Time.deltaTime;
+                if (timer <= 0f)
+                {
+                    transform.position = homePosition;
+                    isVisible.Value = true;
+                    falling = false;
+                    dropping = false;
+                }
             }
         }
 
