@@ -9,7 +9,7 @@ This branch is the Unity rebuild. The older browser prototype remains on `main`.
 - Last-player-standing match completion check.
 - Third-person player movement, gravity and jump.
 - Server-issued knockback signal and owner-side CharacterController impulse response for moving-hazard impacts.
-- Basic client spectator camera that activates after the local player has spawned and is later eliminated; can cycle through remaining players.
+- Basic client spectator camera that activates after the local player has spawned and is later eliminated; can cycle through remaining players.\n- Smoothed third-person camera with sphere-cast wall avoidance; configure its collision mask to exclude the player layer.
 - Match HUD controller for phase, timer, alive count, winner text and elimination panel.
 - Mobile virtual joystick input component.
 - Runtime industrial arena greybox, raised platforms, moving hazards and shrinking safe zone.
