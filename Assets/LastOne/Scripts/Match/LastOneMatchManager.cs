@@ -48,6 +48,7 @@ namespace LastOne
 
         private float countdown;
         private int nextEliminationPlace;
+        private int startingPlayerCount;
 
         public override void OnNetworkSpawn()
         {
@@ -79,6 +80,8 @@ namespace LastOne
                     }
                     if (countdown <= 0f)
                     {
+                        startingPlayerCount = NetworkManager.ConnectedClientsIds.Count;
+                        nextEliminationPlace = 0;
                         MatchClock.Value = matchDurationSeconds;
                         Phase.Value = MatchPhase.Running;
                     }
@@ -86,7 +89,7 @@ namespace LastOne
                 case MatchPhase.Running:
                     MatchClock.Value = Mathf.Max(0f, MatchClock.Value - Time.deltaTime);
                     CheckLastPlayer();
-                    if (MatchClock.Value <= 0f) Phase.Value = MatchPhase.Finished;
+                    if (MatchClock.Value <= 0f) FinishWithLastSurvivor();
                     break;
             }
         }
@@ -101,7 +104,7 @@ namespace LastOne
             PlayerPlacement placement = client.PlayerObject.GetComponent<PlayerPlacement>();
             if (placement != null && placement.Place.Value == 0)
             {
-                int place = Mathf.Max(2, NetworkManager.ConnectedClientsIds.Count - nextEliminationPlace);
+                int place = Mathf.Max(2, startingPlayerCount - nextEliminationPlace);
                 placement.Place.Value = place;
                 Results.Add(new MatchResultEntry(clientId, place));
             }
@@ -119,7 +122,7 @@ namespace LastOne
                 lastId = client.ClientId;
             }
             AlivePlayers.Value = alive;
-            if (alive <= 1 && NetworkManager.ConnectedClientsIds.Count >= minimumPlayers)
+            if (alive <= 1 && startingPlayerCount >= minimumPlayers)
             {
                 WinnerClientId.Value = alive == 1 ? lastId : ulong.MaxValue;
                 if (alive == 1 && NetworkManager.ConnectedClients.TryGetValue(lastId, out NetworkClient winner))
@@ -139,12 +142,41 @@ namespace LastOne
             }
         }
 
+        private void FinishWithLastSurvivor()
+        {
+            ulong lastId = ulong.MaxValue;
+            int alive = 0;
+            foreach (NetworkClient client in NetworkManager.ConnectedClientsList)
+            {
+                if (client.PlayerObject == null) continue;
+                alive++;
+                lastId = client.ClientId;
+            }
+
+            WinnerClientId.Value = alive == 1 ? lastId : ulong.MaxValue;
+            if (alive == 1 && NetworkManager.ConnectedClients.TryGetValue(lastId, out NetworkClient winner))
+            {
+                PlayerPlacement placement = winner.PlayerObject != null
+                    ? winner.PlayerObject.GetComponent<PlayerPlacement>() : null;
+                if (placement != null)
+                {
+                    placement.Place.Value = 1;
+                    bool recorded = false;
+                    foreach (MatchResultEntry entry in Results)
+                        if (entry.ClientId == lastId) recorded = true;
+                    if (!recorded) Results.Add(new MatchResultEntry(lastId, 1));
+                }
+            }
+            Phase.Value = MatchPhase.Finished;
+        }
+
         public void ResetMatch()
         {
             if (!IsServer) return;
             MatchClock.Value = 0f;
             CountdownClock.Value = 0f;
             nextEliminationPlace = 0;
+            startingPlayerCount = 0;
             Results.Clear();
             AlivePlayers.Value = NetworkManager != null ? NetworkManager.ConnectedClientsIds.Count : 0;
             WinnerClientId.Value = ulong.MaxValue;
