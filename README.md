@@ -1,50 +1,44 @@
-# LAST ONE — Unity rebuild
+# LAST ONE — Unity multiplayer survival game
 
-This branch starts the **realistic, cinematic 3D multiplayer** rebuild. The old browser prototype remains on `main`; this branch does not overwrite it.
+This branch is the Unity rebuild. The older browser prototype remains on `main`.
 
-## Current status
-- Unity project foundation and server-authoritative multiplayer scripts.
-- No finished 3D art, animation, matchmaking service, production server, or mobile builds yet.
-- The scripts are a foundation, not a playable 50-player release.
+## Current implementation
+- Unity 6 project foundation with URP, Netcode for GameObjects and Unity Transport.
+- Server-owned match phases: waiting, countdown, running and finished.
+- Replicated match clock, alive-player count and winner client ID.
+- Last-player-standing match completion check.
+- Third-person player movement, gravity and jump.
+- Mobile virtual joystick input component.
+- Runtime industrial arena greybox, raised platforms, hazard props and shrinking safe-zone foundation.
+- Player spawn ring and owner-only follow camera.
 
-## Target
-- 50 real players per match; server-authoritative movement and match state.
-- Third-person survival race with industrial / naturalistic environments, moving hazards, collapsing platforms and a shrinking safe zone.
-- Quick match, tournament and private room modes.
-- Cosmetic progression only in the first release; no cash-prize promise.
+## Open in Unity
+1. Install Unity 6 with Android or iOS Build Support and Universal RP.
+2. Open this folder in Unity Hub.
+3. Let Package Manager resolve `Packages/manifest.json`.
+4. Create a scene named `Arena_Prototype`.
+5. Add an empty GameObject named `ArenaBuilder`; attach `ArenaGreyboxBuilder`.
+6. Add a `NetworkManager` GameObject and `UnityTransport`; attach `LastOneNetworkBootstrap`, `LastOneMatchManager` and `PlayerSpawnRing`.
+7. Create a player prefab with `NetworkObject`, `NetworkTransform`, `CharacterController`, `NetworkPlayerMotor` and `OwnerCameraBinder`. Assign it as the NetworkManager Player Prefab.
+8. For mobile UI, create a Canvas with a circular joystick background and handle. Attach `MobileGameInput` to the background and assign its handle. Add a jump button and connect its OnClick/PointerDown to the owned player's `QueueJump` method through a small local UI bridge (do not call it on remote player objects).
+9. Add a `NetworkObject` and `ShrinkingSafeZone` to the safe-zone object. Assign a ring visual if desired.
+10. Add `NetworkObject` and `NetworkTransform` to networked moving hazards. Keep their movement server-authoritative.
+11. Test using a host and at least one separate client before making mobile builds.
 
-## Recommended editor
-Unity 6 LTS (or the latest supported Unity 6 patch), Universal Render Pipeline (URP).
+## Input
+- With the Input System package enabled, keyboard WASD/arrows and Space are supported.
+- `MobileGameInput` provides a shared virtual joystick vector for touch UI.
+- The jump button should call `NetworkPlayerMotor.QueueJump()` on the local owned player.
 
-## Packages
-Install through Package Manager:
-- Netcode for GameObjects
-- Unity Transport
-- Cinemachine
-- Input System
+## Honest release status
+This is a code foundation, **not yet a finished store-ready game**. No Unity Editor compilation or device build has been run in this environment. A player prefab, authored scene, final character model/rig/animations, audio/VFX, production matchmaking, dedicated server, anti-cheat, reconnect flow, spectator mode, load tests and iOS/Android release signing remain.
 
-The initial code uses Netcode for GameObjects and Unity Transport. A 50-player production match needs load testing and a dedicated server; this scaffold does **not** guarantee 50-player performance. Before production, benchmark NGO against Photon Fusion 2 / another authoritative networking stack and select based on measured latency, bandwidth, hosting cost and licensing.
+The current Netcode setup is a prototype. Do not claim 50-player stability until dedicated-server load tests prove it. Evaluate Photon Fusion 2 or another authoritative networking stack against NGO before production based on measured latency, bandwidth, hosting cost and licensing.
 
-## Open the project
-1. Clone/download this branch.
-2. Open the folder in Unity Hub using Unity 6.
-3. Add the packages listed above.
-4. Create a NetworkManager object and configure UnityTransport.
-5. Create a player prefab with NetworkObject, NetworkTransform and CharacterController; assign it as the NetworkManager Player Prefab.
-6. Add the scripts in `Assets/LastOne/Scripts` to the matching objects.
-7. Test with a host and a separate client before building gameplay scenes.
-
-## First arena scene setup
-1. Create an empty scene named `Arena_Prototype`.
-2. Add an empty GameObject named `ArenaBuilder` and attach `ArenaGreyboxBuilder`.
-3. Add a `NetworkManager` object with `UnityTransport`; add `LastOneNetworkBootstrap`, `LastOneMatchManager` and `PlayerSpawnRing`.
-4. Create a player prefab with `NetworkObject`, `NetworkTransform`, `CharacterController`, `NetworkPlayerMotor` and `OwnerCameraBinder`. Assign it in NetworkManager.
-5. Add a `ShrinkingSafeZone` object with `NetworkObject`; optionally assign a visible ring transform.
-6. Add `NetworkObject` and `NetworkTransform` to each moving hazard if they must replicate. For the first local greybox, test arena geometry before enabling network replication.
-7. Note: the current input uses legacy `Input.GetAxisRaw`; enable **Both** input handling in Player Settings or replace it with Input System actions before mobile builds.\n\n## Next production milestones
-1. Greybox arena, player rig and third-person camera.
-2. Server-side movement validation, spawn system and match lifecycle.
-3. Obstacles, elimination, finish/last-survivor rules and shrinking arena.
-4. Dedicated-server deployment, matchmaking, reconnect and anti-cheat.
-5. Cinematic environment art, lighting, VFX, audio and animation.
-6. iOS/Android optimization, store compliance and release builds.
+## Planned release milestones
+1. Finish a complete playable Unity scene and validate compilation in Unity 6.
+2. Add polished character controller, animation, camera collision, checkpoints and spectator flow.
+3. Finish obstacle physics, collapsing platforms, damage and safe-zone elimination.
+4. Deploy dedicated authoritative servers, matchmaking, private rooms, reconnect and moderation.
+5. Create cinematic environment/character art, sound, VFX and UI.
+6. Profile 50-player sessions, optimize mobile devices, then prepare store builds.
