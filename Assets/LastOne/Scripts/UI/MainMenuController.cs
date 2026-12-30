@@ -35,19 +35,19 @@ namespace LastOne
 
         public void ShowMain()
         {
-            SetPanels(mainPanel, false, false);
+            SetPanels(true, false, false);
             SetStatus("SON HAYATTA KALAN KAZANIR");
         }
 
         public void ShowModes()
         {
-            SetPanels(false, modesPanel, false);
+            SetPanels(false, true, false);
             SetStatus("OYUN MODUNU SEÇ");
         }
 
         public void ShowPrivateRoom()
         {
-            SetPanels(false, false, privateRoomPanel);
+            SetPanels(false, false, true);
             SetStatus("ÖZEL ODALAR HENÜZ HAZIR DEĞİL");
         }
 
@@ -97,9 +97,9 @@ namespace LastOne
             ShowMain();
         }
 
-        private void SetPanels(GameObject main, bool modes, bool privateRoom)
+        private void SetPanels(bool main, bool modes, bool privateRoom)
         {
-            if (mainPanel != null) mainPanel.SetActive(main != null ? main : false);
+            if (mainPanel != null) mainPanel.SetActive(main);
             if (modesPanel != null) modesPanel.SetActive(modes);
             if (privateRoomPanel != null) privateRoomPanel.SetActive(privateRoom);
         }
