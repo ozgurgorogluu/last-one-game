@@ -9,6 +9,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x070c13);scene.fog=new THREE.FogExp2(0x111c29,.012);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,300);camera.position.set(0,9,17);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;document.body.appendChild(renderer.domElement);
+const gltfLoader=new GLTFLoader();
 // Cinematic dusk sky and layered atmospheric lighting.
 scene.add(new THREE.HemisphereLight(0xb9d5ed,0x20232a,1.8));
 const skyDome=new THREE.Mesh(new THREE.SphereGeometry(230,32,20),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{top:{value:new THREE.Color(0x07111f)},horizon:{value:new THREE.Color(0x52677a)}},vertexShader:"varying vec3 vWorld; void main(){vec4 w=modelMatrix*vec4(position,1.0);vWorld=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}",fragmentShader:"uniform vec3 top;uniform vec3 horizon;varying vec3 vWorld;void main(){float h=normalize(vWorld).y;float k=smoothstep(-0.18,0.62,h);gl_FragColor=vec4(mix(horizon,top,k),1.0);}"}));scene.add(skyDome);
@@ -164,7 +165,6 @@ const bots=botPalette.map((color,i)=>{
  return {mesh,alive:true,health:2,target:new THREE.Vector3(),retarget:0,speed:2.2+Math.random()*1.1};
 });
 // Real 3D asset loading. CC0 soldier and city-building assets; procedural fallback remains if a model fails.
-const gltfLoader=new GLTFLoader();
 let soldierAsset=null;
 gltfLoader.load('https://mint.gg/free-3d-models/download/special-forces-soldier.glb',g=>{soldierAsset=g.scene;const box=new THREE.Box3().setFromObject(soldierAsset);const size=box.getSize(new THREE.Vector3());const scale=1.95/Math.max(size.y,.01);soldierAsset.scale.setScalar(scale);const scaledBox=new THREE.Box3().setFromObject(soldierAsset);soldierAsset.position.y-=scaledBox.min.y; soldierAsset.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.58,o.material.roughness??.7);o.material.metalness=Math.min(.22,o.material.metalness??0)}}});player.children.forEach(o=>o.visible=false);player.add(soldierAsset);bots.forEach((b,i)=>{const clone=soldierAsset.clone(true);clone.traverse(o=>{if(o.isMesh&&o.material){o.material=o.material.clone();o.material.color?.multiplyScalar([.72,.86,1,.8,1.08][i%5])}});b.mesh.children.forEach(o=>o.visible=false);b.mesh.add(clone)})},undefined,e=>console.warn('Soldier GLB unavailable; using fallback model.',e));
 
