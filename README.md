@@ -9,7 +9,8 @@ This branch is the Unity rebuild. The older browser prototype remains on `main`.
 - Last-player-standing match completion check.
 - Third-person player movement, gravity and jump.
 - Mobile virtual joystick input component.
-- Runtime industrial arena greybox, raised platforms, hazard props and shrinking safe-zone foundation.
+- Runtime industrial arena greybox, raised platforms, moving hazards and shrinking safe zone.
+- Networked collapsing-platform component with warning, fall, hide and respawn cycle.
 - Player spawn ring and owner-only follow camera.
 
 ## Open in Unity
@@ -21,9 +22,10 @@ This branch is the Unity rebuild. The older browser prototype remains on `main`.
 6. Add a `NetworkManager` GameObject and `UnityTransport`; attach `LastOneNetworkBootstrap`, `LastOneMatchManager` and `PlayerSpawnRing`.
 7. Create a player prefab with `NetworkObject`, `NetworkTransform`, `CharacterController`, `NetworkPlayerMotor` and `OwnerCameraBinder`. Assign it as the NetworkManager Player Prefab.
 8. For mobile UI, create a Canvas with a circular joystick background and handle. Attach `MobileGameInput` to the background and assign its handle. Add a jump button and attach `MobileJumpButton` to it. It forwards the touch press only to the local player's motor.
-9. Add a `NetworkObject` and `ShrinkingSafeZone` to the safe-zone object. Assign a ring visual if desired.
-10. Add `NetworkObject` and `NetworkTransform` to networked moving hazards. Keep their movement server-authoritative.
-11. Test using a host and at least one separate client before making mobile builds.
+9. Add a `NetworkObject` and `ShrinkingSafeZone` to the safe-zone object. Assign a ring visual if desired. The current boundary rule eliminates players who are outside it; it is not a health/damage system yet.
+10. For each collapsing platform, add `NetworkObject`, `NetworkTransform` and `CollapsingPlatform` to the root. Assign that platform's renderers and colliders in the inspector. Use a non-trigger collider so the player can activate it. Ensure the platform prefab is registered with the NetworkManager if it is spawned dynamically.
+11. Add `NetworkObject` and `NetworkTransform` to networked moving hazards. Keep their movement server-authoritative.
+12. Test using a host and at least one separate client before making mobile builds.
 
 ## Input
 - With the Input System package enabled, keyboard WASD/arrows and Space are supported.
@@ -38,7 +40,7 @@ The current Netcode setup is a prototype. Do not claim 50-player stability until
 ## Planned release milestones
 1. Finish a complete playable Unity scene and validate compilation in Unity 6.
 2. Add polished character controller, animation, camera collision, checkpoints and spectator flow.
-3. Finish obstacle physics, collapsing platforms, damage and safe-zone elimination.
+3. Validate collapsing platforms and obstacle physics; add a proper replicated health/damage system and safe-zone elimination.
 4. Deploy dedicated authoritative servers, matchmaking, private rooms, reconnect and moderation.
 5. Create cinematic environment/character art, sound, VFX and UI.
 6. Profile 50-player sessions, optimize mobile devices, then prepare store builds.
