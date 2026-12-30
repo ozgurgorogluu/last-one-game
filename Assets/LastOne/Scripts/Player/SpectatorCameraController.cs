@@ -21,6 +21,7 @@ namespace LastOne
         private Transform currentTarget;
         private int targetIndex;
         private bool spectatorActive;
+        private bool hasSeenLocalPlayer;
 
         private void Awake()
         {
@@ -36,7 +37,8 @@ namespace LastOne
             NetworkClient localClient;
             if (!manager.ConnectedClients.TryGetValue(manager.LocalClientId, out localClient)) return;
 
-            bool eliminated = localClient.PlayerObject == null;
+            if (localClient.PlayerObject != null) hasSeenLocalPlayer = true;
+            bool eliminated = hasSeenLocalPlayer && localClient.PlayerObject == null;
             if (!eliminated)
             {
                 spectatorActive = false;
