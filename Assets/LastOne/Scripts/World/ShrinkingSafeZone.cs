@@ -11,53 +11,84 @@ namespace LastOne
         [SerializeField, Min(1f)] private float endRadius = 8f;
         [SerializeField, Min(10f)] private float shrinkDuration = 210f;
         [SerializeField, Min(0f)] private float damagePerSecond = 12f;
-        [SerializeField] private float damageTick = 1f;
+        [SerializeField, Min(0.1f)] private float damageTick = 1f;
 
         public NetworkVariable<float> CurrentRadius = new(
             52f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
+        private LastOneMatchManager matchManager;
         private float elapsed;
         private float tick;
+        private bool wasRunning;
 
         public override void OnNetworkSpawn()
         {
-            if (IsServer) CurrentRadius.Value = startRadius;
+            if (IsServer)
+            {
+                matchManager = FindFirstObjectByType<LastOneMatchManager>();
+                ResetZone();
+            }
         }
 
         private void Update()
         {
             if (!IsSpawned) return;
 
-            if (IsServer && FindFirstObjectByType<LastOneMatchManager>() is LastOneMatchManager match
-                && match.Phase.Value == MatchPhase.Running)
+            if (IsServer)
             {
-                elapsed += Time.deltaTime;
-                float t = Mathf.Clamp01(elapsed / shrinkDuration);
-                CurrentRadius.Value = Mathf.Lerp(startRadius, endRadius, t);
-                tick += Time.deltaTime;
-                if (tick >= damageTick)
+                bool running = matchManager != null && matchManager.Phase.Value == MatchPhase.Running;
+                if (running && !wasRunning)
+                {
+                    elapsed = 0f;
+                    tick = 0f;
+                    CurrentRadius.Value = startRadius;
+                }
+                else if (!running && wasRunning)
                 {
                     tick = 0f;
-                    DamageOutsidePlayers();
+                }
+
+                wasRunning = running;
+                if (running)
+                {
+                    elapsed += Time.deltaTime;
+                    float t = Mathf.Clamp01(elapsed / shrinkDuration);
+                    CurrentRadius.Value = Mathf.Lerp(startRadius, endRadius, t);
+                    tick += Time.deltaTime;
+                    if (tick >= damageTick)
+                    {
+                        tick = 0f;
+                        DamageOutsidePlayers();
+                    }
                 }
             }
 
             if (visualRing != null)
-                visualRing.localScale = new Vector3(CurrentRadius.Value * 2f, visualRing.localScale.y, CurrentRadius.Value * 2f);
+            {
+                Vector3 scale = visualRing.localScale;
+                visualRing.localScale = new Vector3(CurrentRadius.Value * 2f, scale.y,
+                    CurrentRadius.Value * 2f);
+            }
+        }
+
+        private void ResetZone()
+        {
+            elapsed = 0f;
+            tick = 0f;
+            wasRunning = false;
+            CurrentRadius.Value = startRadius;
         }
 
         private void DamageOutsidePlayers()
         {
+            if (damagePerSecond <= 0f || NetworkManager == null) return;
+
             foreach (NetworkClient client in NetworkManager.ConnectedClientsList)
             {
                 if (client.PlayerObject == null) continue;
                 Vector3 p = client.PlayerObject.transform.position;
                 if (new Vector2(p.x, p.z).magnitude > CurrentRadius.Value)
-                {
-                    // Placeholder penalty: eliminate after crossing the boundary.
-                    // Replace with a replicated health component in the combat milestone.
                     client.PlayerObject.Despawn(true);
-                }
             }
         }
     }
