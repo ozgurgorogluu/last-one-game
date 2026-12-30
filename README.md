@@ -6,10 +6,12 @@ This branch is the Unity rebuild. The older browser prototype remains on `main`.
 - Unity 6 project foundation with URP, Netcode for GameObjects and Unity Transport.
 - Server-owned match phases: waiting, countdown, running and finished.
 - Replicated match clock, alive-player count and winner client ID.
-- Last-player-standing match completion check.\n- Server-side placement assignment when a contestant is eliminated; winner receives place 1. Add `PlayerPlacement` to the player prefab for replicated placement values.
+- Last-player-standing match completion check.
+- Server-side placement assignment when a contestant is eliminated; winner receives place 1. Add `PlayerPlacement` to the player prefab for replicated placement values.
 - Third-person player movement, gravity and jump.
 - Server-issued knockback signal and owner-side CharacterController impulse response for moving-hazard impacts.
-- Basic client spectator camera that activates after the local player has spawned and is later eliminated; can cycle through remaining players.\n- Smoothed third-person camera with sphere-cast wall avoidance; configure its collision mask to exclude the player layer.
+- Basic client spectator camera that activates after the local player has spawned and is later eliminated; can cycle through remaining players.
+- Smoothed third-person camera with sphere-cast wall avoidance; configure its collision mask to exclude the player layer.
 - Match HUD controller for phase, timer, alive count, winner text, elimination panel, plus optional waiting and match-finished panels.
 - Mobile virtual joystick input component.
 - Runtime industrial arena greybox, raised platforms, moving hazards and shrinking safe zone.
@@ -22,15 +24,16 @@ This branch is the Unity rebuild. The older browser prototype remains on `main`.
 3. Let Package Manager resolve `Packages/manifest.json`.
 4. Create a scene named `Arena_Prototype`.
 5. Add an empty GameObject named `ArenaBuilder`; attach `ArenaGreyboxBuilder`.
-6. Add `CinematicArenaDressing` and `CinematicObstacleCourse` to the arena scene object. They generate the lighting, perimeter structures, 50 spawn markers, sweeper gates, jump lane, bridge and suspended obstacle gate. These are procedural prototypes; online obstacle synchronization still requires validation.\n8. Add a `NetworkManager` GameObject and `UnityTransport`; attach `LastOneNetworkBootstrap`, `LastOneMatchManager` and `PlayerSpawnRing`.
-14. Create a player prefab with `NetworkObject`, `NetworkTransform`, `CharacterController`, `NetworkPlayerMotor`, `NetworkKnockbackReceiver`, `OwnerCameraBinder`, `ContestantCharacterVisual` and `PlayerPlacement`. The visual component generates a modular armored sci-fi contestant with a palette variation per network owner and simple run-cycle limb motion; it is prototype procedural art, not a final scanned/animated character asset. Assign it as the NetworkManager Player Prefab.
-14. Add a scene-level spectator camera object with a Camera and `SpectatorCameraController`; assign the camera if it is not found automatically. A UI button can call `CycleTarget()` to switch between remaining players. This is a basic follow-camera foundation and still needs multiplayer/device validation.
-14. Add a Canvas with TextMeshPro labels and an elimination panel. Attach `MatchHudController` to a scene object and assign the phase, timer, alive, result and elimination UI references. Optionally assign separate waiting and match-finished panels; the controller toggles them from the replicated match phase. Connect the spectator-next button to `CycleSpectatorTarget()`.
-14. For mobile UI, create a Canvas with a circular joystick background and handle. Attach `MobileGameInput` to the background and assign its handle. Add a jump button and attach `MobileJumpButton` to it. It forwards the touch press only to the local player's motor.
-14. Add a `NetworkObject` and `ShrinkingSafeZone` to the safe-zone object. Assign a ring visual if desired. The current boundary rule eliminates players who are outside it; it is not a health/damage system yet.
-14. For each collapsing platform, add `NetworkObject`, `NetworkTransform` and `CollapsingPlatform` to the root. Assign that platform's renderers and colliders in the inspector. Use a non-trigger collider so the player can activate it. Ensure the platform prefab is registered with the NetworkManager if it is spawned dynamically.
+6. Add `CinematicArenaDressing` and `CinematicObstacleCourse` to the arena scene object. They generate the lighting, perimeter structures, 50 spawn markers, sweeper gates, jump lane, bridge and suspended obstacle gate. These are procedural prototypes; online obstacle synchronization still requires validation.
+7. Add a `NetworkManager` GameObject and `UnityTransport`; attach `LastOneNetworkBootstrap`, `LastOneMatchManager` and `PlayerSpawnRing`.
+8. Create a player prefab with `NetworkObject`, `NetworkTransform`, `CharacterController`, `NetworkPlayerMotor`, `NetworkKnockbackReceiver`, `OwnerCameraBinder`, `ContestantCharacterVisual` and `PlayerPlacement`. The visual component generates a modular armored sci-fi contestant with a palette variation per network owner and simple run-cycle limb motion; it is prototype procedural art, not a final scanned/animated character asset. Assign it as the NetworkManager Player Prefab.
+9. Add a scene-level spectator camera object with a Camera and `SpectatorCameraController`; assign the camera if it is not found automatically. A UI button can call `CycleTarget()` to switch between remaining players. This is a basic follow-camera foundation and still needs multiplayer/device validation.
+10. Add a Canvas with TextMeshPro labels and an elimination panel. Attach `MatchHudController` to a scene object and assign the phase, timer, alive, result and elimination UI references. Optionally assign separate waiting and match-finished panels; the controller toggles them from the replicated match phase. Connect the spectator-next button to `CycleSpectatorTarget()`.
+11. For mobile UI, create a Canvas with a circular joystick background and handle. Attach `MobileGameInput` to the background and assign its handle. Add a jump button and attach `MobileJumpButton` to it. It forwards the touch press only to the local player's motor.
+12. Add a `NetworkObject` and `ShrinkingSafeZone` to the safe-zone object. Assign a ring visual if desired. The current boundary rule eliminates players who are outside it; it is not a health/damage system yet.
+13. For each collapsing platform, add `NetworkObject`, `NetworkTransform` and `CollapsingPlatform` to the root. Assign that platform's renderers and colliders in the inspector. Use a non-trigger collider so the player can activate it. Ensure the platform prefab is registered with the NetworkManager if it is spawned dynamically.
 14. Add a non-trigger collider, `NetworkObject` and `NetworkTransform` to each moving hazard. Add `MovingHazard` and tune its knockback strength. Collision-based knockback must be verified in a host/client test because physics authority depends on the final player and network-transform setup.
-14. Test using a host and at least one separate client before making mobile builds.
+15. Test using a host and at least one separate client before making mobile builds.
 
 ## Input
 - With the Input System package enabled, keyboard WASD/arrows and Space are supported.
