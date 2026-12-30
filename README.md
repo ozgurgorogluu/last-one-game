@@ -9,6 +9,7 @@ This branch is the Unity rebuild. The older browser prototype remains on `main`.
 - Last-player-standing match completion check.
 - Third-person player movement, gravity and jump.
 - Server-issued knockback signal and owner-side CharacterController impulse response for moving-hazard impacts.
+- Basic client spectator camera that activates after the local player has spawned and is later eliminated; can cycle through remaining players.
 - Mobile virtual joystick input component.
 - Runtime industrial arena greybox, raised platforms, moving hazards and shrinking safe zone.
 - Networked collapsing-platform component with warning, fall, hide and respawn cycle.
@@ -22,11 +23,12 @@ This branch is the Unity rebuild. The older browser prototype remains on `main`.
 5. Add an empty GameObject named `ArenaBuilder`; attach `ArenaGreyboxBuilder`.
 6. Add a `NetworkManager` GameObject and `UnityTransport`; attach `LastOneNetworkBootstrap`, `LastOneMatchManager` and `PlayerSpawnRing`.
 7. Create a player prefab with `NetworkObject`, `NetworkTransform`, `CharacterController`, `NetworkPlayerMotor`, `NetworkKnockbackReceiver` and `OwnerCameraBinder`. Assign it as the NetworkManager Player Prefab.
-8. For mobile UI, create a Canvas with a circular joystick background and handle. Attach `MobileGameInput` to the background and assign its handle. Add a jump button and attach `MobileJumpButton` to it. It forwards the touch press only to the local player's motor.
-9. Add a `NetworkObject` and `ShrinkingSafeZone` to the safe-zone object. Assign a ring visual if desired. The current boundary rule eliminates players who are outside it; it is not a health/damage system yet.
-10. For each collapsing platform, add `NetworkObject`, `NetworkTransform` and `CollapsingPlatform` to the root. Assign that platform's renderers and colliders in the inspector. Use a non-trigger collider so the player can activate it. Ensure the platform prefab is registered with the NetworkManager if it is spawned dynamically.
-11. Add a non-trigger collider, `NetworkObject` and `NetworkTransform` to each moving hazard. Add `MovingHazard` and tune its knockback strength. Collision-based knockback must be verified in a host/client test because physics authority depends on the final player and network-transform setup.
-12. Test using a host and at least one separate client before making mobile builds.
+8. Add a scene-level spectator camera object with a Camera and `SpectatorCameraController`; assign the camera if it is not found automatically. A UI button can call `CycleTarget()` to switch between remaining players. This is a basic follow-camera foundation and still needs multiplayer/device validation.
+9. For mobile UI, create a Canvas with a circular joystick background and handle. Attach `MobileGameInput` to the background and assign its handle. Add a jump button and attach `MobileJumpButton` to it. It forwards the touch press only to the local player's motor.
+10. Add a `NetworkObject` and `ShrinkingSafeZone` to the safe-zone object. Assign a ring visual if desired. The current boundary rule eliminates players who are outside it; it is not a health/damage system yet.
+11. For each collapsing platform, add `NetworkObject`, `NetworkTransform` and `CollapsingPlatform` to the root. Assign that platform's renderers and colliders in the inspector. Use a non-trigger collider so the player can activate it. Ensure the platform prefab is registered with the NetworkManager if it is spawned dynamically.
+12. Add a non-trigger collider, `NetworkObject` and `NetworkTransform` to each moving hazard. Add `MovingHazard` and tune its knockback strength. Collision-based knockback must be verified in a host/client test because physics authority depends on the final player and network-transform setup.
+13. Test using a host and at least one separate client before making mobile builds.
 
 ## Input
 - With the Input System package enabled, keyboard WASD/arrows and Space are supported.
@@ -40,7 +42,7 @@ The current Netcode setup is a prototype. Do not claim 50-player stability until
 
 ## Planned release milestones
 1. Finish a complete playable Unity scene and validate compilation in Unity 6.
-2. Validate player movement and hazard knockback in a host/client session; add polished character animation, camera collision, checkpoints and spectator flow.
+2. Validate player movement, hazard knockback and spectator camera in a host/client session; add polished character animation, camera collision and a full spectator UI.
 3. Validate collapsing platforms and obstacle physics; add a proper replicated health/damage system and safe-zone elimination.
 4. Deploy dedicated authoritative servers, matchmaking, private rooms, reconnect and moderation.
 5. Create cinematic environment/character art, sound, VFX and UI.
