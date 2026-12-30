@@ -20,7 +20,7 @@ This branch is the Unity rebuild. The older browser prototype remains on `main`.
 5. Add an empty GameObject named `ArenaBuilder`; attach `ArenaGreyboxBuilder`.
 6. Add a `NetworkManager` GameObject and `UnityTransport`; attach `LastOneNetworkBootstrap`, `LastOneMatchManager` and `PlayerSpawnRing`.
 7. Create a player prefab with `NetworkObject`, `NetworkTransform`, `CharacterController`, `NetworkPlayerMotor` and `OwnerCameraBinder`. Assign it as the NetworkManager Player Prefab.
-8. For mobile UI, create a Canvas with a circular joystick background and handle. Attach `MobileGameInput` to the background and assign its handle. Add a jump button and connect its OnClick/PointerDown to the owned player's `QueueJump` method through a small local UI bridge (do not call it on remote player objects).
+8. For mobile UI, create a Canvas with a circular joystick background and handle. Attach `MobileGameInput` to the background and assign its handle. Add a jump button and attach `MobileJumpButton` to it. It forwards the touch press only to the local player's motor.
 9. Add a `NetworkObject` and `ShrinkingSafeZone` to the safe-zone object. Assign a ring visual if desired.
 10. Add `NetworkObject` and `NetworkTransform` to networked moving hazards. Keep their movement server-authoritative.
 11. Test using a host and at least one separate client before making mobile builds.
