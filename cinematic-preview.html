@@ -41,10 +41,6 @@ dustGeometry.setAttribute('position',new THREE.Float32BufferAttribute(dustPositi
 const dust=new THREE.Points(dustGeometry,new THREE.PointsMaterial({color:0x9bdcff,size:.055,transparent:true,opacity:.55}));
 scene.add(dust);
 const hazards=[];for(let i=0;i<4;i++){let g=new THREE.Group();g.position.set(Math.cos(i*Math.PI/2)*8,.65,Math.sin(i*Math.PI/2)*8);let hub=new THREE.Mesh(new THREE.CylinderGeometry(.55,.7,.7,24),mat(0x9ba9b6,.9,.22));hub.castShadow=true;g.add(hub);for(let s of [-1,1]){let arm=new THREE.Mesh(new THREE.BoxGeometry(7,.28,.42),mat(0xc1cbd3,.88,.2));arm.position.x=s*3.4;arm.castShadow=true;g.add(arm);let tip=new THREE.Mesh(new THREE.BoxGeometry(.45,.7,.55),mat(0xff6a2c,.5,.25));tip.position.set(s*6.7,.15,0);g.add(tip)}scene.add(g);hazards.push(g)}
-// Real 3D asset loading. CC0 soldier and city-building assets; procedural fallback remains if a model fails.
-const gltfLoader=new GLTFLoader();
-let soldierAsset=null;
-gltfLoader.load('https://mint.gg/free-3d-models/download/special-forces-soldier.glb',g=>{soldierAsset=g.scene;const box=new THREE.Box3().setFromObject(soldierAsset);const size=box.getSize(new THREE.Vector3());const scale=1.95/Math.max(size.y,.01);soldierAsset.scale.setScalar(scale);const scaledBox=new THREE.Box3().setFromObject(soldierAsset);soldierAsset.position.y-=scaledBox.min.y; soldierAsset.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.58,o.material.roughness??.7);o.material.metalness=Math.min(.22,o.material.metalness??0)}}});player.children.forEach(o=>o.visible=false);player.add(soldierAsset);bots.forEach((b,i)=>{const clone=soldierAsset.clone(true);clone.traverse(o=>{if(o.isMesh&&o.material){o.material=o.material.clone();o.material.color?.multiplyScalar([.72,.86,1,.8,1.08][i%5])}});b.mesh.children.forEach(o=>o.visible=false);b.mesh.add(clone)})},undefined,e=>console.warn('Soldier GLB unavailable; using fallback model.',e));
 // Outer map: four explorable city districts beyond the central combat arena.
 const cityMats=[mat(0x263442,.72,.42),mat(0x303b48,.7,.4),mat(0x1c2c3a,.8,.32),mat(0x3a414a,.65,.45)];
 for(let i=0;i<52;i++){
@@ -167,6 +163,11 @@ const bots=botPalette.map((color,i)=>{
  scene.add(mesh);
  return {mesh,alive:true,health:2,target:new THREE.Vector3(),retarget:0,speed:2.2+Math.random()*1.1};
 });
+// Real 3D asset loading. CC0 soldier and city-building assets; procedural fallback remains if a model fails.
+const gltfLoader=new GLTFLoader();
+let soldierAsset=null;
+gltfLoader.load('https://mint.gg/free-3d-models/download/special-forces-soldier.glb',g=>{soldierAsset=g.scene;const box=new THREE.Box3().setFromObject(soldierAsset);const size=box.getSize(new THREE.Vector3());const scale=1.95/Math.max(size.y,.01);soldierAsset.scale.setScalar(scale);const scaledBox=new THREE.Box3().setFromObject(soldierAsset);soldierAsset.position.y-=scaledBox.min.y; soldierAsset.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.58,o.material.roughness??.7);o.material.metalness=Math.min(.22,o.material.metalness??0)}}});player.children.forEach(o=>o.visible=false);player.add(soldierAsset);bots.forEach((b,i)=>{const clone=soldierAsset.clone(true);clone.traverse(o=>{if(o.isMesh&&o.material){o.material=o.material.clone();o.material.color?.multiplyScalar([.72,.86,1,.8,1.08][i%5])}});b.mesh.children.forEach(o=>o.visible=false);b.mesh.add(clone)})},undefined,e=>console.warn('Soldier GLB unavailable; using fallback model.',e));
+
 const aliveLabel=document.getElementById('alive');
 function inHazard(x,z,y){
  if(y>1.45)return false;
