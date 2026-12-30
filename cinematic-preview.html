@@ -58,6 +58,60 @@ for(let a=0;a<4;a++){
   dash.position.set(0,.045,k*10);dash.rotation.y=a*Math.PI/2;scene.add(dash);
  }
 }
+// ENTERABLE LOOT HOUSE: open doorway, interior rooms, upper floor and walkable stairs.
+const house=new THREE.Group();house.position.set(8,0,-8);scene.add(house);
+const houseWall=mat(0x536575,.55,.62),insideWall=mat(0x354858,.45,.7),houseFloor=mat(0x303b43,.35,.78),trim=mat(0x9aabb9,.8,.3);
+const solidBoxes=[];
+function houseBox(w,h,d,x,y,z,material,solid=true){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;house.add(m);
+ if(solid)solidBoxes.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2});
+ return m;
+}
+houseBox(12,.35,10,0,-.18,0,houseFloor,false);
+houseBox(12,.3,10,0,3.15,0,houseFloor,false);
+const H=3.1,T=.32;
+// front wall leaves a wide, open entrance in the middle
+houseBox(4.8,H,T,-3.6,H/2,5,houseWall);houseBox(4.8,H,T,3.6,H/2,5,houseWall);
+houseBox(2.4,.45,T,0,H-.22,5,houseWall,false);
+houseBox(12,H,T,0,H/2,-5,houseWall);
+houseBox(T,H,10,-6,H/2,0,houseWall);houseBox(T,H,10,6,H/2,0,houseWall);
+// inner room dividers, with walk-through gaps
+houseBox(.22,H,3.1,-1.8,H/2,-3.45,insideWall);
+houseBox(.22,H,3.0,-1.8,H/2,3.45,insideWall);
+houseBox(3.7,H,.22,-3.95,H/2,0,insideWall);
+houseBox(2.6,H,.22,2.7,H/2,-1.1,insideWall);
+// stairwell opening and a real sequence of ascending steps along the right side
+for(let i=0;i<12;i++){
+ const z=3.8-i*.55,y=.16+i*.265;
+ houseBox(1.7,.28,.68,4.45,y,z,trim,false);
+}
+const stairRail=houseBox(.12,1,.12,5.35,2.0,.6,trim,false);stairRail.rotation.x=-.48;
+houseBox(.12,1,.12,3.55,2.0,.6,trim,false);
+// upper-floor rooms and furniture silhouettes
+houseBox(3.8,.8,.25,-3.8,3.65,-1.8,insideWall,false);
+houseBox(2.2,.65,1.3,-3.7,3.62,-3.3,trim,false);
+houseBox(1.5,.9,.9,1.1,3.65,-3.6,insideWall,false);
+houseBox(1.8,.18,1.1,-3.8,.28,-3.8,trim,false);
+houseBox(1.2,.18,1.2,1.4,.28,-3.8,trim,false);
+// visible entrance frame and glowing loot pickups
+for(const sx of [-1.35,1.35])houseBox(.18,3.2,.22,sx,1.6,5.05,trim,false);
+houseBox(2.85,.16,.22,0,3.12,5.05,trim,false);
+const loot=[];
+for(const item of [{x:-3.8,z:1.5,c:0x42d6ff},{x:1.2,z:-3.8,c:0xffc857},{x:-4,z:-3.5,c:0x65e69a}]){
+ const g=new THREE.Group();g.position.set(item.x,.65,item.z);house.add(g);
+ const crate=new THREE.Mesh(new THREE.BoxGeometry(.75,.45,.55),mat(0x26384a,.7,.3));crate.castShadow=true;g.add(crate);
+ const light=new THREE.Mesh(new THREE.OctahedronGeometry(.24),new THREE.MeshStandardMaterial({color:item.c,emissive:item.c,emissiveIntensity:2}));light.position.y=.42;g.add(light);loot.push({group:g,active:true});
+}
+const buildingSolids=solidBoxes.map(b=>({minX:b.minX+8,maxX:b.maxX+8,minZ:b.minZ-8,maxZ:b.maxZ-8}));
+function buildingFloorHeight(px,pz){
+ const lx=px-8,lz=pz+8;
+ if(lx>3.55&&lx<5.3&&lz<4.15&&lz> -2.65)return Math.max(0,Math.min(3.2,(3.8-lz)/6.05*3.2));
+ if(lz< -2.8&&lx> -5.7&&lx<5.7)return 3.2;
+ return 0;
+}
+function blockedAt(px,pz){
+ return buildingSolids.some(b=>px+.42>b.minX&&px-.42<b.maxX&&pz+.42>b.minZ&&pz-.42<b.maxZ);
+}
 // raised platforms, some with warning lights
 for(let i=0;i<10;i++){let a=i/10*Math.PI*2;let p=new THREE.Mesh(new THREE.BoxGeometry(3.2,.7,3.2),mat(0x354452,.8,.32));p.position.set(Math.cos(a)*14,.2,Math.sin(a)*14);p.rotation.y=a;p.castShadow=true;p.receiveShadow=true;scene.add(p);let edge=new THREE.Mesh(new THREE.BoxGeometry(3.25,.08,3.25),mat(0xff762e,.4,.3));edge.position.copy(p.position);edge.position.y=.58;scene.add(edge)}
 // player
@@ -115,9 +169,9 @@ let joy={x:0,y:0};const pad=document.getElementById('mobile'),stick=document.get
 pad.addEventListener('pointerdown',e=>{active=true;pad.setPointerCapture(e.pointerId);moveJoy(e)});pad.addEventListener('pointermove',e=>{if(active)moveJoy(e)});pad.addEventListener('pointerup',()=>{active=false;joy={x:0,y:0};stick.style.transform='translate(0,0)'});
 function moveJoy(e){let r=pad.getBoundingClientRect(),x=e.clientX-r.left-58,y=e.clientY-r.top-58,l=Math.hypot(x,y),s=Math.min(1,45/(l||1));joy={x:x*s/45,y:y*s/45};stick.style.transform=`translate(${joy.x*34}px,${joy.y*34}px)`}
 function begin(){started=true;ended=false;remaining=90;vy=0;onGround=true;player.position.set(0,0,5);bots.forEach((b,i)=>{const a=i/12*Math.PI*2,rad=28+Math.random()*15;b.mesh.position.set(Math.cos(a)*rad,0,Math.sin(a)*rad);b.mesh.visible=true;b.alive=true;b.retarget=0});updateAlive();document.getElementById('start').style.display='none';document.getElementById('result').style.display='none'}document.getElementById('play').onclick=begin;document.getElementById('restart').onclick=begin;function finish(title,msg){if(ended)return;ended=true;started=false;document.getElementById('resultTitle').textContent=title;document.getElementById('resultText').textContent=msg;document.getElementById('result').style.display='flex';aliveLabel.textContent=String(1+bots.filter(b=>b.alive).length)}
-let t=0;function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);t+=dt;skyRing.rotation.z+=dt*.12;skyRing.material.emissiveIntensity=1.25+Math.sin(t*2)*.55;beaconLights.forEach((o,i)=>{o.material.emissiveIntensity=1.5+Math.sin(t*3+i)*1.2;o.position.y=1.85+Math.sin(t*1.4+i)*.12});dust.rotation.y+=dt*.012;hazards.forEach((h,i)=>h.rotation.y+=dt*(i%2?-.8:1.05));if(started){remaining=Math.max(0,remaining-dt);document.getElementById('timer').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(Math.floor(remaining%60)).padStart(2,'0');if(remaining<=0)finish('KAZANDIN!','90 saniye boyunca arenada hayatta kaldın.');let x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;let z=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;let v=new THREE.Vector3(x,0,z);if(v.length()>1)v.normalize();player.position.x+=v.x*dt*7;player.position.z+=v.z*dt*7;const radius=Math.hypot(player.position.x,player.position.z);if(radius>57){player.position.x*=57/radius;player.position.z*=57/radius;}if(v.lengthSq()>.01){player.rotation.y=Math.atan2(v.x,v.z);player.scale.y=1+Math.sin(t*13)*.035;player.position.y=Math.max(player.position.y,Math.abs(Math.sin(t*13))*.045)}else{player.scale.y=1;}if(inHazard(player.position.x,player.position.z,player.position.y)){finish('ELENDİN','Hareketli arena koluna yakalandın. Tekrar deneyebilirsin.');}
+let t=0;function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);t+=dt;skyRing.rotation.z+=dt*.12;skyRing.material.emissiveIntensity=1.25+Math.sin(t*2)*.55;beaconLights.forEach((o,i)=>{o.material.emissiveIntensity=1.5+Math.sin(t*3+i)*1.2;o.position.y=1.85+Math.sin(t*1.4+i)*.12});dust.rotation.y+=dt*.012;hazards.forEach((h,i)=>h.rotation.y+=dt*(i%2?-.8:1.05));if(started){remaining=Math.max(0,remaining-dt);document.getElementById('timer').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(Math.floor(remaining%60)).padStart(2,'0');if(remaining<=0)finish('KAZANDIN!','90 saniye boyunca arenada hayatta kaldın.');let x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;let z=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;let v=new THREE.Vector3(x,0,z);if(v.length()>1)v.normalize();const oldX=player.position.x,oldZ=player.position.z;player.position.x+=v.x*dt*7;player.position.z+=v.z*dt*7;if(blockedAt(player.position.x,oldZ))player.position.x=oldX;if(blockedAt(player.position.x,player.position.z))player.position.z=oldZ;const floorY=buildingFloorHeight(player.position.x,player.position.z);if(onGround)player.position.y=floorY;const radius=Math.hypot(player.position.x,player.position.z);if(radius>57){player.position.x*=57/radius;player.position.z*=57/radius;}if(v.lengthSq()>.01){player.rotation.y=Math.atan2(v.x,v.z);player.scale.y=1+Math.sin(t*13)*.035;player.position.y=Math.max(player.position.y,Math.abs(Math.sin(t*13))*.045)}else{player.scale.y=1;}if(inHazard(player.position.x,player.position.z,player.position.y)){finish('ELENDİN','Hareketli arena koluna yakalandın. Tekrar deneyebilirsin.');}
 for(const b of bots){if(!b.alive)continue;b.retarget-=dt;if(b.retarget<=0){b.retarget=1.0+Math.random()*2.2;b.target.set((Math.random()-.5)*100,0,(Math.random()-.5)*100);if(b.target.length()>20)b.target.setLength(55)}const dir=b.target.clone().sub(b.mesh.position);dir.y=0;if(dir.length()>.4){dir.normalize();b.mesh.position.addScaledVector(dir,b.speed*dt);b.mesh.rotation.y=Math.atan2(dir.x,dir.z);b.mesh.scale.y=1+Math.sin(t*10+b.speed)*.025}else{b.mesh.scale.y=1}const rr=Math.hypot(b.mesh.position.x,b.mesh.position.z);if(rr>57)b.mesh.position.setLength(57);if(inHazard(b.mesh.position.x,b.mesh.position.z,b.mesh.position.y)){b.alive=false;b.mesh.visible=false;updateAlive()}}
 if(started&&bots.every(b=>!b.alive))finish('SON KALAN SENSİN!','12 rakibin tamamını geride bıraktın.');
-vy-=19*dt;player.position.y+=vy*dt;if(player.position.y<=0){player.position.y=0;vy=0;onGround=true}camera.position.lerp(new THREE.Vector3(player.position.x,11,player.position.z+18),dt*2.5);camera.lookAt(player.position.x,1,player.position.z)}else{camera.position.x=Math.sin(t*.12)*2;camera.lookAt(0,1,0)}renderer.render(scene,camera)}const clock=new THREE.Clock();animate();
+vy-=19*dt;player.position.y+=vy*dt;if(player.position.y<=floorY){player.position.y=floorY;vy=0;onGround=true}for(const item of loot){if(item.active&&player.position.distanceTo(item.group.position.clone().add(new THREE.Vector3(8,0,-8)))<1.5){item.active=false;item.group.visible=false;document.getElementById('hint').textContent='EKİPMAN TOPLANDI · DİĞER ODALARI KEŞFET';}}camera.position.lerp(new THREE.Vector3(player.position.x,11,player.position.z+18),dt*2.5);camera.lookAt(player.position.x,1,player.position.z)}else{camera.position.x=Math.sin(t*.12)*2;camera.lookAt(0,1,0)}renderer.render(scene,camera)}const clock=new THREE.Clock();animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
