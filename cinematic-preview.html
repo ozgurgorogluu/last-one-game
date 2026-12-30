@@ -13,10 +13,10 @@ const key=new THREE.DirectionalLight(0xd7e9ff,3.2);key.position.set(-10,18,8);ke
 const blue=new THREE.SpotLight(0x3e8cff,170,65,Math.PI/5,.5,1.5);blue.position.set(0,22,-8);blue.target.position.set(0,0,0);scene.add(blue,blue.target);
 const amber=new THREE.SpotLight(0xff8b3d,120,55,Math.PI/6,.5,1.5);amber.position.set(18,15,4);amber.target.position.set(0,0,0);scene.add(amber,amber.target);
 const mat=(c,m=0,r=.5)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
-const floor=new THREE.Mesh(new THREE.CylinderGeometry(24,24,1,96),mat(0x202a34,.75,.48));floor.position.y=-.55;floor.receiveShadow=true;scene.add(floor);
-const grid=new THREE.GridHelper(48,48,0x4d6478,0x273744);grid.position.y=-.035;scene.add(grid);
-const ring=(r,t,y,color)=>{const o=new THREE.Mesh(new THREE.TorusGeometry(r,t,12,120),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.3,metalness:.5,roughness:.25}));o.rotation.x=Math.PI/2;o.position.y=y;scene.add(o);return o};ring(19,.12,.1,0x247acb);ring(13,.07,.13,0x9b4d24);
-for(let i=0;i<16;i++){let a=i/16*Math.PI*2,x=Math.cos(a)*22,z=Math.sin(a)*22;let p=new THREE.Mesh(new THREE.BoxGeometry(1.1,7,1.1),mat(0x303e4c,.8,.35));p.position.set(x,3,z);p.castShadow=true;scene.add(p);let lamp=new THREE.PointLight(i%2?0x287dff:0xff873c,25,9);lamp.position.set(x,6,z);scene.add(lamp)}
+const floor=new THREE.Mesh(new THREE.CylinderGeometry(65,65,1,128),mat(0x202a34,.75,.48));floor.position.y=-.55;floor.receiveShadow=true;scene.add(floor);
+const grid=new THREE.GridHelper(130,130,0x4d6478,0x273744);grid.position.y=-.035;scene.add(grid);
+const ring=(r,t,y,color)=>{const o=new THREE.Mesh(new THREE.TorusGeometry(r,t,12,120),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.3,metalness:.5,roughness:.25}));o.rotation.x=Math.PI/2;o.position.y=y;scene.add(o);return o};ring(58,.18,.1,0x247acb);ring(27,.09,.13,0x9b4d24);ring(13,.07,.15,0x9b4d24);
+for(let i=0;i<16;i++){let a=i/16*Math.PI*2,x=Math.cos(a)*62,z=Math.sin(a)*62;let p=new THREE.Mesh(new THREE.BoxGeometry(1.1,7,1.1),mat(0x303e4c,.8,.35));p.position.set(x,3,z);p.castShadow=true;scene.add(p);let lamp=new THREE.PointLight(i%2?0x287dff:0xff873c,25,9);lamp.position.set(x,6,z);scene.add(lamp)}
 // steel gantries and hazard pylons
 for(let z of [-12,12]){let beam=new THREE.Mesh(new THREE.BoxGeometry(30,.45,.55),mat(0x465565,.85,.28));beam.position.set(0,8,z);beam.castShadow=true;scene.add(beam)}
 // Arena atmosphere: animated overhead energy ring, beacon pulses and floor markers.
@@ -36,6 +36,28 @@ dustGeometry.setAttribute('position',new THREE.Float32BufferAttribute(dustPositi
 const dust=new THREE.Points(dustGeometry,new THREE.PointsMaterial({color:0x9bdcff,size:.055,transparent:true,opacity:.55}));
 scene.add(dust);
 const hazards=[];for(let i=0;i<4;i++){let g=new THREE.Group();g.position.set(Math.cos(i*Math.PI/2)*8,.65,Math.sin(i*Math.PI/2)*8);let hub=new THREE.Mesh(new THREE.CylinderGeometry(.55,.7,.7,24),mat(0x9ba9b6,.9,.22));hub.castShadow=true;g.add(hub);for(let s of [-1,1]){let arm=new THREE.Mesh(new THREE.BoxGeometry(7,.28,.42),mat(0xc1cbd3,.88,.2));arm.position.x=s*3.4;arm.castShadow=true;g.add(arm);let tip=new THREE.Mesh(new THREE.BoxGeometry(.45,.7,.55),mat(0xff6a2c,.5,.25));tip.position.set(s*6.7,.15,0);g.add(tip)}scene.add(g);hazards.push(g)}
+// Outer map: four explorable city districts beyond the central combat arena.
+const cityMats=[mat(0x263442,.72,.42),mat(0x303b48,.7,.4),mat(0x1c2c3a,.8,.32),mat(0x3a414a,.65,.45)];
+for(let i=0;i<52;i++){
+ const a=i*2.399963,rad=30+(i%7)*3.7,x=Math.cos(a)*rad,z=Math.sin(a)*rad;
+ const w=3.8+(i%3)*1.8,d=4+(i%4)*1.5,h=4+(i%5)*2.1;
+ const building=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),cityMats[i%cityMats.length]);
+ building.position.set(x,h/2-.05,z);building.rotation.y=(i%4)*Math.PI/2;building.castShadow=true;building.receiveShadow=true;scene.add(building);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.18,.18,d+.18),mat(0x526272,.8,.3));
+ roof.position.set(x,h+.02,z);roof.rotation.y=building.rotation.y;scene.add(roof);
+ for(let level=1;level<Math.floor(h/2);level++)for(let side of [-1,1]){
+  const win=new THREE.Mesh(new THREE.BoxGeometry(.12,.48,.75),new THREE.MeshStandardMaterial({color:0x70caff,emissive:0x1b6da5,emissiveIntensity:.55}));
+  win.position.set(x+side*(w/2+.07),level*1.65,z);scene.add(win);
+ }
+}
+for(let a=0;a<4;a++){
+ const road=new THREE.Mesh(new THREE.BoxGeometry(7,.035,120),mat(0x101a24,.15,.9));
+ road.rotation.y=a*Math.PI/2;road.position.y=.015;scene.add(road);
+ for(let k=-5;k<=5;k++){
+  const dash=new THREE.Mesh(new THREE.BoxGeometry(.16,.04,3.2),mat(0x8a9aaa,.1,.8));
+  dash.position.set(0,.045,k*10);dash.rotation.y=a*Math.PI/2;scene.add(dash);
+ }
+}
 // raised platforms, some with warning lights
 for(let i=0;i<10;i++){let a=i/10*Math.PI*2;let p=new THREE.Mesh(new THREE.BoxGeometry(3.2,.7,3.2),mat(0x354452,.8,.32));p.position.set(Math.cos(a)*14,.2,Math.sin(a)*14);p.rotation.y=a;p.castShadow=true;p.receiveShadow=true;scene.add(p);let edge=new THREE.Mesh(new THREE.BoxGeometry(3.25,.08,3.25),mat(0xff762e,.4,.3));edge.position.copy(p.position);edge.position.y=.58;scene.add(edge)}
 // player
@@ -69,7 +91,7 @@ const botPalette=[0xff7043,0x42d6ff,0xc6ff4d,0xb18cff,0xffc857,0xff5c9a,0x63e6a5
 const bots=botPalette.map((color,i)=>{
  const mesh=player.clone(true);
  mesh.traverse(o=>{if(o.isMesh){o.material=o.material.clone();if(o.material.color)o.material.color.set(color);if(o.material.emissive && o.material.emissive.getHex()!==0x000000)o.material.emissive.set(color)}});
- const a=i/12*Math.PI*2,rad=12+Math.random()*5;
+ const a=i/12*Math.PI*2,rad=28+Math.random()*15;
  mesh.position.set(Math.cos(a)*rad,0,Math.sin(a)*rad);
  scene.add(mesh);
  return {mesh,alive:true,target:new THREE.Vector3(),retarget:0,speed:2.2+Math.random()*1.1};
@@ -92,10 +114,10 @@ document.getElementById('jump').addEventListener('pointerdown',e=>{e.preventDefa
 let joy={x:0,y:0};const pad=document.getElementById('mobile'),stick=document.getElementById('stick');let active=false;
 pad.addEventListener('pointerdown',e=>{active=true;pad.setPointerCapture(e.pointerId);moveJoy(e)});pad.addEventListener('pointermove',e=>{if(active)moveJoy(e)});pad.addEventListener('pointerup',()=>{active=false;joy={x:0,y:0};stick.style.transform='translate(0,0)'});
 function moveJoy(e){let r=pad.getBoundingClientRect(),x=e.clientX-r.left-58,y=e.clientY-r.top-58,l=Math.hypot(x,y),s=Math.min(1,45/(l||1));joy={x:x*s/45,y:y*s/45};stick.style.transform=`translate(${joy.x*34}px,${joy.y*34}px)`}
-function begin(){started=true;ended=false;remaining=90;vy=0;onGround=true;player.position.set(0,0,5);bots.forEach((b,i)=>{const a=i/12*Math.PI*2,rad=12+Math.random()*5;b.mesh.position.set(Math.cos(a)*rad,0,Math.sin(a)*rad);b.mesh.visible=true;b.alive=true;b.retarget=0});updateAlive();document.getElementById('start').style.display='none';document.getElementById('result').style.display='none'}document.getElementById('play').onclick=begin;document.getElementById('restart').onclick=begin;function finish(title,msg){if(ended)return;ended=true;started=false;document.getElementById('resultTitle').textContent=title;document.getElementById('resultText').textContent=msg;document.getElementById('result').style.display='flex';aliveLabel.textContent='0'}
-let t=0;function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);t+=dt;skyRing.rotation.z+=dt*.12;skyRing.material.emissiveIntensity=1.25+Math.sin(t*2)*.55;beaconLights.forEach((o,i)=>{o.material.emissiveIntensity=1.5+Math.sin(t*3+i)*1.2;o.position.y=1.85+Math.sin(t*1.4+i)*.12});dust.rotation.y+=dt*.012;hazards.forEach((h,i)=>h.rotation.y+=dt*(i%2?-.8:1.05));if(started){remaining=Math.max(0,remaining-dt);document.getElementById('timer').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(Math.floor(remaining%60)).padStart(2,'0');if(remaining<=0)finish('KAZANDIN!','90 saniye boyunca arenada hayatta kaldın.');let x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;let z=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;let v=new THREE.Vector3(x,0,z);if(v.length()>1)v.normalize();player.position.x+=v.x*dt*7;player.position.z+=v.z*dt*7;const radius=Math.hypot(player.position.x,player.position.z);if(radius>21){player.position.x*=21/radius;player.position.z*=21/radius;}if(v.lengthSq()>.01){player.rotation.y=Math.atan2(v.x,v.z);player.scale.y=1+Math.sin(t*13)*.035;player.position.y=Math.max(player.position.y,Math.abs(Math.sin(t*13))*.045)}else{player.scale.y=1;}if(inHazard(player.position.x,player.position.z,player.position.y)){finish('ELENDİN','Hareketli arena koluna yakalandın. Tekrar deneyebilirsin.');}
-for(const b of bots){if(!b.alive)continue;b.retarget-=dt;if(b.retarget<=0){b.retarget=1.0+Math.random()*2.2;b.target.set((Math.random()-.5)*34,0,(Math.random()-.5)*34);if(b.target.length()>20)b.target.setLength(20)}const dir=b.target.clone().sub(b.mesh.position);dir.y=0;if(dir.length()>.4){dir.normalize();b.mesh.position.addScaledVector(dir,b.speed*dt);b.mesh.rotation.y=Math.atan2(dir.x,dir.z);b.mesh.scale.y=1+Math.sin(t*10+b.speed)*.025}else{b.mesh.scale.y=1}const rr=Math.hypot(b.mesh.position.x,b.mesh.position.z);if(rr>21)b.mesh.position.setLength(21);if(inHazard(b.mesh.position.x,b.mesh.position.z,b.mesh.position.y)){b.alive=false;b.mesh.visible=false;updateAlive()}}
+function begin(){started=true;ended=false;remaining=90;vy=0;onGround=true;player.position.set(0,0,5);bots.forEach((b,i)=>{const a=i/12*Math.PI*2,rad=28+Math.random()*15;b.mesh.position.set(Math.cos(a)*rad,0,Math.sin(a)*rad);b.mesh.visible=true;b.alive=true;b.retarget=0});updateAlive();document.getElementById('start').style.display='none';document.getElementById('result').style.display='none'}document.getElementById('play').onclick=begin;document.getElementById('restart').onclick=begin;function finish(title,msg){if(ended)return;ended=true;started=false;document.getElementById('resultTitle').textContent=title;document.getElementById('resultText').textContent=msg;document.getElementById('result').style.display='flex';aliveLabel.textContent=String(1+bots.filter(b=>b.alive).length)}
+let t=0;function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);t+=dt;skyRing.rotation.z+=dt*.12;skyRing.material.emissiveIntensity=1.25+Math.sin(t*2)*.55;beaconLights.forEach((o,i)=>{o.material.emissiveIntensity=1.5+Math.sin(t*3+i)*1.2;o.position.y=1.85+Math.sin(t*1.4+i)*.12});dust.rotation.y+=dt*.012;hazards.forEach((h,i)=>h.rotation.y+=dt*(i%2?-.8:1.05));if(started){remaining=Math.max(0,remaining-dt);document.getElementById('timer').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(Math.floor(remaining%60)).padStart(2,'0');if(remaining<=0)finish('KAZANDIN!','90 saniye boyunca arenada hayatta kaldın.');let x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;let z=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;let v=new THREE.Vector3(x,0,z);if(v.length()>1)v.normalize();player.position.x+=v.x*dt*7;player.position.z+=v.z*dt*7;const radius=Math.hypot(player.position.x,player.position.z);if(radius>57){player.position.x*=57/radius;player.position.z*=57/radius;}if(v.lengthSq()>.01){player.rotation.y=Math.atan2(v.x,v.z);player.scale.y=1+Math.sin(t*13)*.035;player.position.y=Math.max(player.position.y,Math.abs(Math.sin(t*13))*.045)}else{player.scale.y=1;}if(inHazard(player.position.x,player.position.z,player.position.y)){finish('ELENDİN','Hareketli arena koluna yakalandın. Tekrar deneyebilirsin.');}
+for(const b of bots){if(!b.alive)continue;b.retarget-=dt;if(b.retarget<=0){b.retarget=1.0+Math.random()*2.2;b.target.set((Math.random()-.5)*100,0,(Math.random()-.5)*100);if(b.target.length()>20)b.target.setLength(55)}const dir=b.target.clone().sub(b.mesh.position);dir.y=0;if(dir.length()>.4){dir.normalize();b.mesh.position.addScaledVector(dir,b.speed*dt);b.mesh.rotation.y=Math.atan2(dir.x,dir.z);b.mesh.scale.y=1+Math.sin(t*10+b.speed)*.025}else{b.mesh.scale.y=1}const rr=Math.hypot(b.mesh.position.x,b.mesh.position.z);if(rr>57)b.mesh.position.setLength(57);if(inHazard(b.mesh.position.x,b.mesh.position.z,b.mesh.position.y)){b.alive=false;b.mesh.visible=false;updateAlive()}}
 if(started&&bots.every(b=>!b.alive))finish('SON KALAN SENSİN!','12 rakibin tamamını geride bıraktın.');
-vy-=19*dt;player.position.y+=vy*dt;if(player.position.y<=0){player.position.y=0;vy=0;onGround=true}camera.position.lerp(new THREE.Vector3(player.position.x,8.5,player.position.z+13),dt*2.5);camera.lookAt(player.position.x,1,player.position.z)}else{camera.position.x=Math.sin(t*.12)*2;camera.lookAt(0,1,0)}renderer.render(scene,camera)}const clock=new THREE.Clock();animate();
+vy-=19*dt;player.position.y+=vy*dt;if(player.position.y<=0){player.position.y=0;vy=0;onGround=true}camera.position.lerp(new THREE.Vector3(player.position.x,11,player.position.z+18),dt*2.5);camera.lookAt(player.position.x,1,player.position.z)}else{camera.position.x=Math.sin(t*.12)*2;camera.lookAt(0,1,0)}renderer.render(scene,camera)}const clock=new THREE.Clock();animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
