@@ -1,6 +1,8 @@
 using TMPro;
 using Unity.Netcode;
 using UnityEngine;
+using System.Linq;
+using System.Text;
 
 namespace LastOne
 {
@@ -15,6 +17,7 @@ namespace LastOne
         [SerializeField] private TMP_Text timerLabel;
         [SerializeField] private TMP_Text aliveLabel;
         [SerializeField] private TMP_Text resultLabel;
+        [SerializeField] private TMP_Text standingsLabel;
         [SerializeField] private GameObject waitingPanel;
         [SerializeField] private GameObject matchFinishedPanel;
 
@@ -51,6 +54,7 @@ namespace LastOne
                 if (matchFinishedPanel != null)
                     matchFinishedPanel.SetActive(match.Phase.Value == MatchPhase.Finished);
                 UpdateResult(match, network);
+                UpdateStandings(match);
             }
 
             if (network.IsClient && network.ConnectedClients.TryGetValue(network.LocalClientId, out NetworkClient local))
@@ -64,6 +68,15 @@ namespace LastOne
                     SetText(eliminatedMessage, "ELENDİN\nMaçı izlemeye devam et.");
                 }
             }
+        }
+
+        private void UpdateStandings(LastOneMatchManager manager)
+        {
+            if (standingsLabel == null || manager.Phase.Value != MatchPhase.Finished) return;
+            StringBuilder text = new StringBuilder("MAÇ SIRALAMASI");
+            foreach (MatchResultEntry entry in manager.Results.OrderBy(item => item.Place))
+                text.Append("\\n").Append(entry.Place).Append(". OYUNCU ").Append(entry.ClientId);
+            standingsLabel.text = text.ToString();
         }
 
         public void CycleSpectatorTarget()
