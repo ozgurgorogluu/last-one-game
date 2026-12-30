@@ -5,9 +5,10 @@
 </style></head><body><div id="hud"><div id="top"><div><div id="brand">LAST ONE</div><div id="sub">SURVIVE THE ARENA</div></div><div id="stats"><div>CANLI<b id="alive">1</b></div><div>SÜRE<b id="timer">01:30</b></div><div>MERMİ<b id="ammo">30/30</b></div><div>SİLAH<b id="weaponName">TÜFEK</b></div><div>MOD<b>TEST</b></div></div></div><div id="start"><strong>LAST ONE</strong><small>12 RAKİBE KARŞI HAYATTA KAL</small><button id="play">ARENA'YA GİR</button></div><div id="hint">HAREKET ET · ZIPLA · ATEŞ ET · SON KALAN KAZANIR</div></div><div id="mobile"><div id="stick"></div></div><button id="jump">ZIPLA</button><button id="fire">ATEŞ</button><button id="switch">SİLAH DEĞİŞTİR</button><div id="result" style="display:none;pointer-events:auto;position:fixed;inset:0;background:#03070bdc;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center"><strong id="resultTitle" style="font-size:34px;letter-spacing:4px">ELENDİN</strong><span id="resultText">Engel sana çarptı.</span><button id="restart">TEKRAR DENE</button></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x070c13);scene.fog=new THREE.FogExp2(0x111c29,.012);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,300);camera.position.set(0,9,17);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;document.body.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;document.body.appendChild(renderer.domElement);
 // Cinematic dusk sky and layered atmospheric lighting.
 scene.add(new THREE.HemisphereLight(0xb9d5ed,0x20232a,1.8));
 const skyDome=new THREE.Mesh(new THREE.SphereGeometry(230,32,20),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{top:{value:new THREE.Color(0x07111f)},horizon:{value:new THREE.Color(0x52677a)}},vertexShader:"varying vec3 vWorld; void main(){vec4 w=modelMatrix*vec4(position,1.0);vWorld=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}",fragmentShader:"uniform vec3 top;uniform vec3 horizon;varying vec3 vWorld;void main(){float h=normalize(vWorld).y;float k=smoothstep(-0.18,0.62,h);gl_FragColor=vec4(mix(horizon,top,k),1.0);}"}));scene.add(skyDome);
@@ -16,7 +17,9 @@ const blue=new THREE.SpotLight(0x3e8cff,170,65,Math.PI/5,.5,1.5);blue.position.s
 const amber=new THREE.SpotLight(0xff8b3d,120,55,Math.PI/6,.5,1.5);amber.position.set(18,15,4);amber.target.position.set(0,0,0);scene.add(amber,amber.target);
 const mat=(c,m=0,r=.5)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
 const floor=new THREE.Mesh(new THREE.CylinderGeometry(65,65,1,128),mat(0x202a34,.75,.48));floor.position.y=-.55;floor.receiveShadow=true;scene.add(floor);
-const grid=new THREE.GridHelper(130,130,0x4d6478,0x273744);grid.position.y=-.035;scene.add(grid);
+const grid=new THREE.GridHelper(130,130,0x4d6478,0x273744);grid.position.y=-.035;grid.visible=false;scene.add(grid);
+// Procedural asphalt surface: subtle aggregate, worn patches and painted road markings.
+const asphaltCanvas=document.createElement('canvas');asphaltCanvas.width=asphaltCanvas.height=512;const ac=asphaltCanvas.getContext('2d');ac.fillStyle='#20252a';ac.fillRect(0,0,512,512);for(let i=0;i<18000;i++){const v=25+Math.random()*45;ac.fillStyle=`rgba(${v},${v},${v+2},${Math.random()*.22})`;const x=Math.random()*512,y=Math.random()*512,s=Math.random()*2.4;ac.fillRect(x,y,s,s)}for(let i=0;i<36;i++){ac.strokeStyle='rgba(8,12,15,.12)';ac.lineWidth=1+Math.random()*3;ac.beginPath();ac.moveTo(Math.random()*512,Math.random()*512);ac.lineTo(Math.random()*512,Math.random()*512);ac.stroke()}const asphaltTex=new THREE.CanvasTexture(asphaltCanvas);asphaltTex.wrapS=asphaltTex.wrapT=THREE.RepeatWrapping;asphaltTex.repeat.set(8,8);asphaltTex.colorSpace=THREE.SRGBColorSpace;floor.material=new THREE.MeshStandardMaterial({map:asphaltTex,color:0xb9c0c6,roughness:.94,metalness:.02});
 const ring=(r,t,y,color)=>{const o=new THREE.Mesh(new THREE.TorusGeometry(r,t,12,120),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.3,metalness:.5,roughness:.25}));o.rotation.x=Math.PI/2;o.position.y=y;scene.add(o);return o};ring(58,.18,.1,0x247acb);ring(27,.09,.13,0x9b4d24);ring(13,.07,.15,0x9b4d24);
 for(let i=0;i<16;i++){let a=i/16*Math.PI*2,x=Math.cos(a)*62,z=Math.sin(a)*62;let p=new THREE.Mesh(new THREE.BoxGeometry(1.1,7,1.1),mat(0x303e4c,.8,.35));p.position.set(x,3,z);p.castShadow=true;scene.add(p);let lamp=new THREE.PointLight(i%2?0x287dff:0xff873c,25,9);lamp.position.set(x,6,z);scene.add(lamp)}
 // steel gantries and hazard pylons
@@ -38,6 +41,10 @@ dustGeometry.setAttribute('position',new THREE.Float32BufferAttribute(dustPositi
 const dust=new THREE.Points(dustGeometry,new THREE.PointsMaterial({color:0x9bdcff,size:.055,transparent:true,opacity:.55}));
 scene.add(dust);
 const hazards=[];for(let i=0;i<4;i++){let g=new THREE.Group();g.position.set(Math.cos(i*Math.PI/2)*8,.65,Math.sin(i*Math.PI/2)*8);let hub=new THREE.Mesh(new THREE.CylinderGeometry(.55,.7,.7,24),mat(0x9ba9b6,.9,.22));hub.castShadow=true;g.add(hub);for(let s of [-1,1]){let arm=new THREE.Mesh(new THREE.BoxGeometry(7,.28,.42),mat(0xc1cbd3,.88,.2));arm.position.x=s*3.4;arm.castShadow=true;g.add(arm);let tip=new THREE.Mesh(new THREE.BoxGeometry(.45,.7,.55),mat(0xff6a2c,.5,.25));tip.position.set(s*6.7,.15,0);g.add(tip)}scene.add(g);hazards.push(g)}
+// Real 3D asset loading. CC0 soldier and city-building assets; procedural fallback remains if a model fails.
+const gltfLoader=new GLTFLoader();
+let soldierAsset=null;
+gltfLoader.load('https://mint.gg/free-3d-models/download/special-forces-soldier.glb',g=>{soldierAsset=g.scene;const box=new THREE.Box3().setFromObject(soldierAsset);const size=box.getSize(new THREE.Vector3());const scale=1.95/Math.max(size.y,.01);soldierAsset.scale.setScalar(scale);const scaledBox=new THREE.Box3().setFromObject(soldierAsset);soldierAsset.position.y-=scaledBox.min.y; soldierAsset.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.58,o.material.roughness??.7);o.material.metalness=Math.min(.22,o.material.metalness??0)}}});player.children.forEach(o=>o.visible=false);player.add(soldierAsset);bots.forEach((b,i)=>{const clone=soldierAsset.clone(true);clone.traverse(o=>{if(o.isMesh&&o.material){o.material=o.material.clone();o.material.color?.multiplyScalar([.72,.86,1,.8,1.08][i%5])}});b.mesh.children.forEach(o=>o.visible=false);b.mesh.add(clone)})},undefined,e=>console.warn('Soldier GLB unavailable; using fallback model.',e));
 // Outer map: four explorable city districts beyond the central combat arena.
 const cityMats=[mat(0x263442,.72,.42),mat(0x303b48,.7,.4),mat(0x1c2c3a,.8,.32),mat(0x3a414a,.65,.45)];
 for(let i=0;i<52;i++){
@@ -52,6 +59,10 @@ for(let i=0;i<52;i++){
   win.position.set(x+side*(w/2+.07),level*1.65,z);scene.add(win);
  }
 }
+// Add detailed textured city architecture as landmark buildings around the combat district.
+const cityAssetUrl='https://mint.gg/free-3d-models/download/realistic-city-building.glb';
+const citySpots=[[-24,-24,0],[25,-25,Math.PI/2],[-26,24,Math.PI],[27,25,-Math.PI/2],[0,-38,0],[39,0,Math.PI/2]];
+gltfLoader.load(cityAssetUrl,g=>{const model=g.scene;const b=new THREE.Box3().setFromObject(model);const sz=b.getSize(new THREE.Vector3());const s=13/Math.max(sz.y,.01);citySpots.forEach(([x,z,rot],i)=>{const building=model.clone(true);building.scale.setScalar(s);building.rotation.y=rot;const bb=new THREE.Box3().setFromObject(building);building.position.set(x,-bb.min.y,z);building.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(building)})},undefined,e=>console.warn('City GLB unavailable; using procedural skyline.',e));
 for(let a=0;a<4;a++){
  const road=new THREE.Mesh(new THREE.BoxGeometry(7,.035,120),mat(0x101a24,.15,.9));
  road.rotation.y=a*Math.PI/2;road.position.y=.015;scene.add(road);
