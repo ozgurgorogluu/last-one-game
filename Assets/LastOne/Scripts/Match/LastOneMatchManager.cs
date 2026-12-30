@@ -24,6 +24,7 @@ namespace LastOne
         [SerializeField, Min(30)] private float matchDurationSeconds = 300f;
 
         private float countdown;
+        private int nextEliminationPlace;
 
         public override void OnNetworkSpawn()
         {
@@ -67,6 +68,19 @@ namespace LastOne
             }
         }
 
+        public void RegisterElimination(ulong clientId)
+        {
+            if (!IsServer || Phase.Value != MatchPhase.Running) return;
+            NetworkClient client;
+            if (!NetworkManager.ConnectedClients.TryGetValue(clientId, out client)) return;
+            if (client.PlayerObject == null) return;
+
+            PlayerPlacement placement = client.PlayerObject.GetComponent<PlayerPlacement>();
+            if (placement != null && placement.Place.Value == 0)
+                placement.Place.Value = Mathf.Max(2, NetworkManager.ConnectedClientsIds.Count - nextEliminationPlace);
+            nextEliminationPlace++;
+        }
+
         private void CheckLastPlayer()
         {
             ulong lastId = ulong.MaxValue;
@@ -81,6 +95,12 @@ namespace LastOne
             if (alive <= 1 && NetworkManager.ConnectedClientsIds.Count >= minimumPlayers)
             {
                 WinnerClientId.Value = alive == 1 ? lastId : ulong.MaxValue;
+                if (alive == 1 && NetworkManager.ConnectedClients.TryGetValue(lastId, out NetworkClient winner))
+                {
+                    PlayerPlacement placement = winner.PlayerObject != null
+                        ? winner.PlayerObject.GetComponent<PlayerPlacement>() : null;
+                    if (placement != null) placement.Place.Value = 1;
+                }
                 Phase.Value = MatchPhase.Finished;
             }
         }
@@ -90,6 +110,7 @@ namespace LastOne
             if (!IsServer) return;
             MatchClock.Value = 0f;
             CountdownClock.Value = 0f;
+            nextEliminationPlace = 0;
             AlivePlayers.Value = NetworkManager != null ? NetworkManager.ConnectedClientsIds.Count : 0;
             WinnerClientId.Value = ulong.MaxValue;
             Phase.Value = MatchPhase.Waiting;
