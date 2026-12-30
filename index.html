@@ -1,125 +1,18 @@
 <!doctype html>
 <html lang="tr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#101426"><title>LAST ONE — Obstacle Rush</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05080d">
+<title>LAST ONE — Sinematik Arena</title>
 <style>
-:root{--ink:#f7f8ff;--muted:#aab2ca;--lime:#c8ff45;--pink:#ff4f91;--cyan:#56e7ff}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101426;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}
-#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
-.vignette{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,12,28,.52),transparent 28%,transparent 65%,rgba(8,12,28,.55))}
-.top{position:fixed;top:env(safe-area-inset-top,12px);left:0;right:0;padding:15px 18px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
-.brand{font-weight:1000;font-style:italic;letter-spacing:-2px;font-size:27px;text-shadow:0 3px 20px #0008;color:#fff}.brand span{color:#ffe34d}.brand span{color:var(--lime)}
-.pill{background:#141a2dcc;border:1px solid #ffffff22;border-radius:14px;padding:9px 13px;font-size:12px;font-weight:800;backdrop-filter:blur(14px);box-shadow:0 8px 25px #0003}
-.hud{position:fixed;top:75px;left:18px;right:18px;display:none;justify-content:space-between;gap:8px;pointer-events:none}
-.hud .pill{min-width:65px;text-align:center;padding:8px 10px}.hud b{display:block;font-size:18px;color:var(--lime)}
-.progress{position:fixed;top:126px;left:18px;right:18px;height:5px;border-radius:10px;background:#ffffff30;display:none;overflow:hidden}.progress i{display:block;height:100%;width:0;background:var(--lime);border-radius:10px}
-.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 42%,#26325222,transparent 60%);transition:opacity .25s}
-.panel{width:min(440px,100%);text-align:center;padding:26px 22px 22px;border:1px solid #ffffff55;border-radius:30px;background:linear-gradient(145deg,#253b64ed,#111a35ed);box-shadow:0 28px 90px #0009;backdrop-filter:blur(22px)}
-.eyebrow{font-size:11px;letter-spacing:3px;font-weight:900;color:var(--lime);text-transform:uppercase}
-h1{font-size:clamp(48px,14vw,76px);line-height:.88;letter-spacing:-5px;font-weight:1000;font-style:italic;margin:13px 0 12px;text-shadow:0 8px 28px #0008}
-h1 em{color:var(--lime);font-style:inherit}.sub{color:var(--muted);font-size:14px;line-height:1.5;margin:0 auto 20px;max-width:320px}
-.preview{height:100px;display:flex;align-items:center;justify-content:center;gap:9px;margin:8px 0 18px}
-.runner{width:47px;height:70px;border-radius:22px 22px 14px 14px;position:relative;transform:rotate(-8deg);box-shadow:0 12px 25px #0007}
-.runner:before{content:"";position:absolute;width:29px;height:29px;border-radius:50%;background:#f0bd91;top:-18px;left:9px;border:4px solid #202944}
-.runner:after{content:"";position:absolute;width:16px;height:9px;border-radius:8px;background:#202944;bottom:-5px;left:4px;box-shadow:22px 0 #202944}
-.r1{background:#ff548b}.r2{background:#56e7ff;transform:translateY(10px) rotate(7deg)}.r3{background:#c8ff45;transform:translateY(-3px)}.r4{background:#a78bfa;transform:translateY(13px) rotate(-5deg)}
-.btn{width:100%;border:0;border-radius:15px;padding:16px 18px;font-size:15px;font-weight:1000;letter-spacing:.5px;color:#101426;background:var(--lime);box-shadow:0 8px 0 #83b51d,0 15px 28px #0005;cursor:pointer}
-.btn:active{transform:translateY(4px);box-shadow:0 4px 0 #83b51d}
-.secondary{margin-top:13px;color:#c4cce0;font-size:12px;line-height:1.5}
-.controls{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);left:0;right:0;display:none;justify-content:space-between;align-items:end;padding:0 20px;pointer-events:none}
-.pad{display:flex;gap:10px;pointer-events:auto}.ctrl{width:62px;height:62px;border-radius:19px;background:#141b2dcc;border:1px solid #ffffff40;color:white;font-size:25px;font-weight:900;backdrop-filter:blur(12px);box-shadow:0 8px 20px #0005;touch-action:none}
-.ctrl.jump{width:78px;height:78px;border-radius:50%;background:var(--lime);color:#101426;border:0;font-size:13px;letter-spacing:.5px;box-shadow:0 7px 0 #83b51d}
-#toast{position:fixed;top:42%;left:50%;transform:translate(-50%,-50%);font-size:clamp(24px,7vw,42px);font-weight:1000;font-style:italic;text-align:center;text-shadow:0 5px 25px #000;pointer-events:none;opacity:0;transition:opacity .2s}
-@media(min-width:700px){.panel{padding:32px}.controls{max-width:700px;margin:auto}.ctrl{width:70px;height:70px}}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#05080d;color:#f3f7fc;font-family:Arial,sans-serif}
+body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,#182b40 0,#09121e 42%,#03060b 100%);overflow:hidden}
+main{text-align:center;padding:28px;max-width:560px}h1{font-size:clamp(42px,12vw,76px);font-style:italic;letter-spacing:-4px;margin:0;text-shadow:0 0 35px #3d8bca66}h1 span{color:#ff7b35}
+p{color:#9fb2c5;letter-spacing:2px;font-size:11px;line-height:1.8;margin:12px 0 28px}
+a{display:inline-block;padding:16px 30px;background:linear-gradient(110deg,#d9e9f7,#8caac3);color:#07111b;text-decoration:none;font-weight:900;letter-spacing:2px;border-radius:3px;box-shadow:0 0 35px #438ac955}
+small{display:block;color:#667b90;margin-top:20px;font-size:10px;letter-spacing:1px}
 </style>
 </head>
-<body>
-<div id="game"></div><div class="vignette"></div>
-<div class="top"><div class="brand">LAST<span>ONE</span></div><div style="display:flex;gap:8px;align-items:center"><div class="pill" id="modeTag">OBSTACLE RUSH</div><button class="pill" id="pauseBtn" style="display:none;color:white;border:1px solid #ffffff44;font:inherit;pointer-events:auto">Ⅱ</button></div></div>
-<div class="hud" id="hud"><div class="pill">TUR<b id="round">1 / 3</b></div><div class="pill">KALAN<b id="alive">20</b></div><div class="pill">ALTIN<b id="coins">0</b></div><div class="pill">İLERLEME<b id="pct">0%</b></div></div>
-<div class="progress" id="progress"><i id="bar"></i></div>
-<div class="overlay" id="menu"><div class="panel"><div class="eyebrow">DÜNYANIN EN ÇILGIN PARKURU</div><h1>LAST<br><em>ONE</em></h1><p class="sub">Koş, zıpla, yuvarlan! Rakiplerini geç ve son kalan sen ol.</p><div class="preview"><div class="runner r1"></div><div class="runner r2"></div><div class="runner r3"></div><div class="runner r4"></div></div><button class="btn" id="start">YARIŞA KATIL</button><div class="secondary">3 TUR · HAREKETLİ ENGELLER · ELEME YARIŞI<br>Mobilde yön tuşları ve ZIPLA ile oyna</div></div></div>
-<div class="controls" id="controls"><div class="pad"><button class="ctrl" id="left">‹</button><button class="ctrl" id="right">›</button></div><button class="ctrl jump" id="jump">ZIPLA</button></div>
-<div id="toast"></div><div class="overlay" id="pauseMenu" style="display:none"><div class="panel"><div class="eyebrow">MOLA</div><h1>OYUN<br><em>DURDU</em></h1><p class="sub">Hazır olduğunda kaldığın yerden devam et.</p><button class="btn" id="resumeBtn">DEVAM ET</button><button class="btn" id="restartBtn" style="margin-top:14px;background:#ffffff;color:#182039;box-shadow:0 8px 0 #aab2ca">YENİDEN BAŞLAT</button><div class="secondary">LAST ONE · OBSTACLE RUSH</div></div></div>
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-const mount=document.getElementById('game');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x72c9f4);scene.fog=new THREE.Fog(0x72c9f4,48,145);
-const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,220);camera.position.set(0,7,12);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;mount.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xe9f7ff,0x60708a,2.1));const sun=new THREE.DirectionalLight(0xfff1d2,3.1);sun.position.set(-8,18,9);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-const mat=(c,r=.65)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
-const grass=mat(0x78d89b),track=mat(0x34405f),white=mat(0xf6f4ed),lime=mat(0xc8ff45),pink=mat(0xff4f91),cyan=mat(0x56e7ff),purple=mat(0x9275f7),dark=mat(0x202944);
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(180,220),grass);floor.rotation.x=-Math.PI/2;floor.position.set(0,-.45,-85);floor.receiveShadow=true;scene.add(floor);
-const course=new THREE.Group();scene.add(course);
-// Floating pastel clouds and giant inflatable scenery frame the course.
-const cloudMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1});
-for(let i=0;i<28;i++){const cloud=new THREE.Group();for(let j=0;j<4;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(1.1+Math.random()*.7,12,10),cloudMat);puff.position.set(j*1.25,Math.random()*.45,0);puff.scale.y=.58;cloud.add(puff)}cloud.position.set((i%2?1:-1)*(14+Math.random()*13),10+Math.random()*9,-i*11-8);scene.add(cloud)}
-const decorColors=[pink,cyan,lime,purple];
-for(let z=-8;z>-280;z-=30){for(const side of [-1,1]){const post=new THREE.Mesh(new THREE.CylinderGeometry(.48,.62,5.5,16),decorColors[(Math.floor(Math.abs(z)/30)+(side>0?1:0))%4]);post.position.set(side*10,2.4,z);post.castShadow=true;course.add(post);const orb=new THREE.Mesh(new THREE.SphereGeometry(.85,18,14),white);orb.position.set(side*10,5.5,z);course.add(orb)}}
-const road=new THREE.Mesh(new THREE.BoxGeometry(13,.35,285),track);road.position.set(0,-.18,-135);road.receiveShadow=true;course.add(road);
-for(let z=4;z>-280;z-=8){const stripe=new THREE.Mesh(new THREE.BoxGeometry(.12,.025,3.8),white);stripe.position.set(0,.01,z);course.add(stripe)}
-for(const x of [-6.65,6.65]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.35,.7,285),purple);rail.position.set(x,.15,-135);rail.castShadow=true;course.add(rail)}
-// Decorative side banners and floating course pylons
-for(let z=-12;z>-280;z-=24){for(const x of [-9,9]){const pole=new THREE.Mesh(new THREE.BoxGeometry(.35,5,.35),white);pole.position.set(x,2.2,z);course.add(pole);const flag=new THREE.Mesh(new THREE.BoxGeometry(2.3,1.1,.12),x<0?pink:cyan);flag.position.set(x+(x<0?1:-1),3.8,z);course.add(flag)}}
-const obstacles=[];
-const pickups=[];
-const goldMat=new THREE.MeshStandardMaterial({color:0xffd84d,metalness:.72,roughness:.22,emissive:0x6b4300,emissiveIntensity:.35});
-for(let i=0;i<14;i++){
-  const x=[-4,0,4,(i%2?2:-2)][i%4],z=-22-i*17;
-  const coin=new THREE.Mesh(new THREE.TorusGeometry(.38,.13,10,20),goldMat);
-  coin.position.set(x,1.25,z);coin.castShadow=true;course.add(coin);
-  pickups.push({mesh:coin,taken:false,baseY:1.25,phase:i*.7});
-}
-function block(x,z,w,d,h,color,kind='block'){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),color);m.position.set(x,h/2,z);m.castShadow=true;m.receiveShadow=true;course.add(m);obstacles.push({mesh:m,x,z,w,d,h,kind,baseX:x});return m}
-for(let i=0;i<17;i++){const z=-14-i*14; if(i%3===0){block(0,z,1.1,1.1,2.3,pink,'spinner');const arm=new THREE.Mesh(new THREE.BoxGeometry(10,.38,.55),lime);arm.position.set(0,1.15,z);arm.castShadow=true;course.add(arm);obstacles.push({mesh:arm,x:0,z,w:10,d:.55,h:.38,kind:'bar',rot:true})}else if(i%3===1){block(-2.9,z,3.2,2.1,1.4,cyan);block(2.9,z,3.2,2.1,1.4,pink)}else{block(-3.8,z,2.5,1.4,2.2,purple);block(3.8,z,2.5,1.4,2.2,lime);const gate=block(0,z,2.1,1.4,1.1,pink,'moving');gate.userData.range=2.4}}
-const finish=new THREE.Mesh(new THREE.BoxGeometry(13,.22,1.4),lime);finish.position.set(0,.04,-272);course.add(finish);
-const archMat=mat(0xffd84d,.35);
-for(const x of [-6,6]){const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.38,.55,7,18),archMat);pillar.position.set(x,3.5,-272);pillar.castShadow=true;course.add(pillar)}
-const arch=new THREE.Mesh(new THREE.BoxGeometry(12.5,1.2,.65),pink);arch.position.set(0,7,-272);arch.castShadow=true;course.add(arch);
-const archText=new THREE.Mesh(new THREE.BoxGeometry(5,.48,.08),white);archText.position.set(0,7,-271.62);course.add(archText);
-for(let x=-5.5;x<=5.5;x+=1.1){const tile=new THREE.Mesh(new THREE.BoxGeometry(1.08,.25,1.1),Math.round(x*10)%2?dark:white);tile.position.set(x,.2,-272);course.add(tile)}
-function makeRunner(color){
- const g=new THREE.Group(),skin=mat(0xffd5b4,.55),suit=mat(color,.32),shoe=mat(0x202944,.48);
- const body=new THREE.Mesh(new THREE.CapsuleGeometry(.49,.82,6,14),suit);body.position.y=1.08;body.castShadow=true;g.add(body);
- const belly=new THREE.Mesh(new THREE.SphereGeometry(.24,16,12),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.35}));belly.position.set(0,1.15,.43);belly.scale.set(1,.8,.25);g.add(belly);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.43,24,18),skin);head.position.y=1.94;head.castShadow=true;g.add(head);
- for(const s of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),dark);eye.position.set(s*.15,1.99,.385);g.add(eye);const shine=new THREE.Mesh(new THREE.SphereGeometry(.025,8,8),white);shine.position.set(s*.15-.02,2.02,.445);g.add(shine)}
- const smile=new THREE.Mesh(new THREE.TorusGeometry(.105,.018,6,14,Math.PI),dark);smile.position.set(0,1.82,.405);smile.rotation.z=Math.PI;g.add(smile);
- for(const s of [-1,1]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.43,5,10),suit);leg.position.set(s*.23,.38,0);leg.castShadow=true;g.add(leg);const foot=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),shoe);foot.position.set(s*.23,.12,.12);foot.scale.set(1,.55,1.35);g.add(foot);const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.5,5,10),suit);arm.position.set(s*.58,1.18,0);arm.rotation.z=s*.42;arm.castShadow=true;g.add(arm);const hand=new THREE.Mesh(new THREE.SphereGeometry(.17,12,10),skin);hand.position.set(s*.64,.88,.02);g.add(hand)}
- return g
-}
-const player=makeRunner(0xff548b);player.position.set(0,0,3);scene.add(player);
-const bots=[];const colors=[0x56e7ff,0xc8ff45,0x9275f7,0xffa94d,0xff6cba,0x55d6a2,0xe5e7eb,0x4c8dff,0xff6b5f,0xe6c95c];
-for(let i=0;i<19;i++){const b=makeRunner(colors[i%colors.length]);b.position.set((Math.random()*9-4.5),0,2+Math.random()*7);scene.add(b);bots.push({mesh:b,progress:0,alive:true,lane:(Math.random()*9-4.5),speed:.072+Math.random()*.025,phase:Math.random()*8})}
-let state='menu',playerX=0,playerZ=3,vy=0,onGround=true,progress=0,round=1,alive=20,elapsed=0,last=0,toastTimer=0,coinCount=0;
-const $=id=>document.getElementById(id);function showToast(t){$('toast').textContent=t;$('toast').style.opacity=1;toastTimer=1.25}
-function start(){state='play';$('menu').style.display='none';$('pauseMenu').style.display='none';$('pauseBtn').style.display='block';$('pauseBtn').textContent='Ⅱ';$('hud').style.display='flex';$('progress').style.display='block';$('controls').style.display='flex';playerX=0;playerZ=3;vy=0;progress=0;round=1;alive=20;elapsed=0;coinCount=0;$('coins').textContent='0';bots.forEach((b,i)=>{b.alive=true;b.progress=0;b.mesh.visible=true;b.mesh.position.set((i%5-2)*1.9,0,2+Math.floor(i/5)*2.2)});showToast('HAZIR… BAŞLA!')}
-$('start').addEventListener('click',start);
-
-$('pauseBtn').addEventListener('click',()=>{if(state==='play'){state='paused';$('pauseMenu').style.display='flex';$('controls').style.display='none';$('pauseBtn').textContent='▶'}});
-$('resumeBtn').addEventListener('click',()=>{if(state==='paused'){state='play';$('pauseMenu').style.display='none';$('controls').style.display='flex';$('pauseBtn').textContent='Ⅱ'}});
-$('restartBtn').addEventListener('click',start);
-
-let left=false,right=false,jump=false;function hold(id,fn){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();fn(true)});['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>fn(false)))}
-hold('left',v=>left=v);hold('right',v=>right=v);hold('jump',v=>{if(v&&onGround&&state==='play'){vy=.19;onGround=false}});
-addEventListener('keydown',e=>{if(['ArrowLeft','a','A'].includes(e.key))left=true;if(['ArrowRight','d','D'].includes(e.key))right=true;if([' ','ArrowUp','w','W'].includes(e.key)&&onGround&&state==='play'){vy=.19;onGround=false}});
-addEventListener('keyup',e=>{if(['ArrowLeft','a','A'].includes(e.key))left=false;if(['ArrowRight','d','D'].includes(e.key))right=false});
-function finishGame(win){state='end';$('pauseBtn').style.display='none';$('controls').style.display='none';$('hud').style.display='none';$('progress').style.display='none';$('menu').style.display='flex';$('menu').querySelector('.eyebrow').textContent=win?'ŞAMPİYON SENSİN':'YARIŞ BİTTİ';$('menu').querySelector('h1').innerHTML=win?'LAST<br><em>ONE!</em>':'TEKRAR<br><em>DENE</em>'; $('menu').querySelector('.sub').textContent=win?'Bütün rakiplerini geride bıraktın. Arenanın son kişisi sensin!':'Engelleri aşmak için yeniden dene. Her turda daha dikkatli ol!';$('start').textContent='YENİDEN OYNA'}
-function update(dt){if(state!=='play')return;elapsed+=dt;const step=dt/16.67;
-if(left)playerX-=.13*step;if(right)playerX+=.13*step;playerX=THREE.MathUtils.clamp(playerX,-5.7,5.7);
-vy-=.009*step;player.position.y+=vy*step;if(player.position.y<=0){player.position.y=0;vy=0;onGround=true}
-playerZ-=.105*step;progress=THREE.MathUtils.clamp((3-playerZ)/275,0,1);player.position.x=playerX;player.position.z=playerZ;
-for(const p of pickups){if(p.taken)continue;p.mesh.rotation.y+=.045*step;p.mesh.position.y=p.baseY+Math.sin(elapsed*.004+p.phase)*.13;if(Math.abs(playerZ-p.mesh.position.z)<1.15&&Math.abs(playerX-p.mesh.position.x)<.9){p.taken=true;p.mesh.visible=false;coinCount++;$('coins').textContent=coinCount;showToast('+1 ALTIN')}}
-for(const o of obstacles){if(o.rot)o.mesh.rotation.y=elapsed*.0018;if(o.kind==='moving')o.mesh.position.x=o.baseX+Math.sin(elapsed*.0018+o.z)*2.3;
-const dz=Math.abs(playerZ-o.z);if(dz<.85&&player.position.y<.85){let hit=false;if(o.kind==='bar')hit=Math.abs(playerX)<4.8;else if(o.kind==='moving')hit=Math.abs(playerX-o.mesh.position.x)<1.1;else hit=Math.abs(playerX-o.x)<o.w/2+.35;if(hit){finishGame(false);return}}}
-let count=1;for(const b of bots){if(!b.alive)continue;b.progress+=b.speed*step;const bz=3-b.progress*275;b.mesh.position.z=bz;b.mesh.position.x=b.lane+Math.sin(elapsed*.001+b.phase)*.45;b.mesh.rotation.z=Math.sin(elapsed*.008+b.phase)*.08;b.mesh.position.y=Math.abs(Math.sin(elapsed*.009+b.phase))*.07;
-for(const o of obstacles){if(Math.abs(bz-o.z)<.8){const ox=o.kind==='moving'?o.mesh.position.x:o.x;if(Math.abs(b.mesh.position.x-ox)<(o.w/2+.3)){b.alive=false;b.mesh.visible=false;break}}}if(b.alive)count++}
-alive=count;$('alive').textContent=alive;$('pct').textContent=Math.round(progress*100)+'%';$('round').textContent=(progress<.34?1:progress<.68?2:3)+' / 3';$('bar').style.width=(progress*100)+'%';
-camera.position.x=THREE.MathUtils.lerp(camera.position.x,playerX*.35,.07);camera.position.y=THREE.MathUtils.lerp(camera.position.y,6.5+player.position.y*.3,.06);camera.position.z=playerZ+10.5;camera.lookAt(playerX*.35,1.2,playerZ-7);
-if(playerZ<-272){finishGame(true);return}if(toastTimer>0){toastTimer-=dt/1000;if(toastTimer<=0)$('toast').style.opacity=0}}
-function animate(t){requestAnimationFrame(animate);const dt=Math.min(40,t-(last||t));last=t;update(dt);renderer.render(scene,camera)}animate(0);
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.8))});
-</script>
-</body></html>
+<body><main><h1>LAST <span>ONE</span></h1><p>SURVIVE THE ARENA<br>3D SİNEMATİK ARENA · ZIRHLI KARAKTER · MOBİL OYNANIŞ</p><a href="./cinematic-preview.html">SİNEMATİK TESTİ AÇ</a><small>İLK OYNANIŞ PROTOTİPİ · TEK KİŞİLİK</small></main></body>
+</html>
