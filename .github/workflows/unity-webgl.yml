@@ -1,0 +1,41 @@
+name: LAST ONE Unity WebGL Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [unity-rebuild]
+    paths:
+      - 'Assets/**'
+      - 'Packages/**'
+      - 'ProjectSettings/**'
+      - '.github/workflows/unity-webgl.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-webgl:
+    name: Build Unity 6 WebGL
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Unity project
+        uses: actions/checkout@v4
+
+      - name: Build with Unity
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: .
+          unityVersion: 6000.0.40f1
+          targetPlatform: WebGL
+          allowDirtyBuild: true
+          customParameters: -executeMethod LastOne.Editor.LastOneWebGLBuild.Build
+
+      - name: Upload playable WebGL build
+        uses: actions/upload-artifact@v4
+        with:
+          name: LAST-ONE-Unity-WebGL
+          path: Build/WebGL
+          if-no-files-found: error
+          retention-days: 14
