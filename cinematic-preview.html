@@ -145,7 +145,15 @@ function soldierPart(parent,geo,material,x,y,z,rx=0,ry=0,rz=0,name=''){const m=n
 function makeSoldier(root,accent=0x4b5146){
  const cloth=makeFieldFabric(accent),pouch=makeFieldFabric(0x353a32),rubber=mat(0x151918,.05,.88);
  const ell=(parent,x,y,z,sx,sy,sz,material,name='')=>{const m=soldierPart(parent,new THREE.SphereGeometry(1,24,18),material,x,y,z,0,0,0,name);m.scale.set(sx,sy,sz);return m};
- const limb=(parent,x,y,z,rTop,rBottom,len,material,name='')=>soldierPart(parent,new THREE.CylinderGeometry(rTop,rBottom,len,16,1),material,x,y,z,0,0,0,name);
+ const limb=(parent,x,y,z,rTop,rBottom,len,material,name='')=>{
+  // Smooth anatomical tapered limb with rounded transitions instead of a hard cylinder.
+  const profile=[[0,rBottom*.55],[.08,rBottom*.9],[.2,rBottom],[.48,(rTop+rBottom)*.51],[.78,rTop],[.93,rTop*.9],[1,rTop*.52]];
+  const radial=24,positions=[],indices=[];
+  for(const [t,r] of profile){for(let j=0;j<radial;j++){const a=j/radial*Math.PI*2;positions.push(Math.cos(a)*r,(t-.5)*len,Math.sin(a)*r)}}
+  for(let i=0;i<profile.length-1;i++)for(let j=0;j<radial;j++){const a=i*radial+j,b=i*radial+(j+1)%radial,d=(i+1)*radial+j,e=(i+1)*radial+(j+1)%radial;indices.push(a,b,d,b,e,d)}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setIndex(indices);geo.computeVertexNormals();
+  return soldierPart(parent,geo,material,x,y,z,0,0,0,name);
+ };
  // Sculpted torso: a continuous smooth anatomical mesh, not stacked primitive blocks.
  function loft(parent,profile,material,segments=32){
   const positions=[],indices=[];
@@ -193,6 +201,16 @@ function makeSoldier(root,accent=0x4b5146){
  ell(root,0,2.025,-.174,.035,.075,.035,skin);
  ell(root,0,1.935,-.174,.13,.065,.035,rubber);
  soldierPart(root,new THREE.BoxGeometry(.045,.045,.025),metal,0,2.055,-.205);
+ // Small original sculptural details: helmet fasteners, ear protection and fabric folds.
+ for(const side of [-1,1]){
+  ell(root,side*.205,2.02,.015,.065,.095,.085,darkArmor);
+  soldierPart(root,new THREE.BoxGeometry(.045,.13,.075),metal,side*.215,2.02,.02);
+  soldierPart(root,new THREE.BoxGeometry(.055,.025,.16),webbing,side*.19,1.78,-.02,0,0,side*.12);
+ }
+ for(let fold=0;fold<4;fold++){
+  const y=1.84+fold*.035;
+  soldierPart(root,new THREE.BoxGeometry(.19-fold*.018,.012,.018),webbing,0,y,-.178,0,0,(fold%2?-.05:.05));
+ }
  // Helmet shell, rim, side rails, NVG mount and dark goggles
  ell(root,0,2.17,.005,.235,.19,.205,darkArmor);
  ell(root,0,2.205,.015,.24,.115,.21,armor);
@@ -218,6 +236,12 @@ function makeSoldier(root,accent=0x4b5146){
   ell(g,0,-.91,.045,.035,.075,.035,rubber);
   soldierPart(g,new THREE.BoxGeometry(.22,.08,.2),pouch,0,-.3,-.015);
  }
+ // Fine stitching, reinforced seams and individual boot laces.
+ for(const side of [-1,1]){
+  for(let n=0;n<5;n++){
+   soldierPart(root,new THREE.BoxGeometry(.025,.018,.012),metal,side*(.12+n*.012),1.17-n*.025,-.286);
+  }
+ }
  // Legs with shaped thighs, knee pads, tapered shins and detailed boots
  const leftLeg=new THREE.Group();leftLeg.name='leftLeg';leftLeg.position.set(-.17,.91,0);root.add(leftLeg);
  const rightLeg=new THREE.Group();rightLeg.name='rightLeg';rightLeg.position.set(.17,.91,0);root.add(rightLeg);
@@ -232,6 +256,13 @@ function makeSoldier(root,accent=0x4b5146){
   soldierPart(g,new THREE.BoxGeometry(.23,.1,.38),rubber,0,-1.15,-.105);
   soldierPart(g,new THREE.BoxGeometry(.24,.045,.34),metal,0,-1.195,-.11);
   for(let k=0;k<3;k++)soldierPart(g,new THREE.BoxGeometry(.19,.018,.035),rubber,0,-1.13-k*.025,-.26);
+ }
+ // Boot lace eyelets and segmented glove knuckle protection on both hands.
+ for(const g of [leftArm,rightArm]){
+  for(let f=0;f<4;f++)ell(g,-.064+f*.043,-.955,-.103,.018,.022,.018,metal);
+ }
+ for(const g of [leftLeg,rightLeg]){
+  for(let lace=0;lace<4;lace++)soldierPart(g,new THREE.BoxGeometry(.12,.018,.018),metal,0,-1.04-lace*.035,-.285);
  }
  // Rifle, optic, magazine, foregrip and sling
  const rifle=new THREE.Group();rifle.name='rifle';rifle.position.set(.29,1.34,-.32);root.add(rifle);
