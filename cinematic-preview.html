@@ -125,12 +125,25 @@ function blockedAt(px,pz){
 }
 // raised platforms, some with warning lights
 for(let i=0;i<10;i++){let a=i/10*Math.PI*2;let p=new THREE.Mesh(new THREE.BoxGeometry(3.2,.7,3.2),mat(0x354452,.8,.32));p.position.set(Math.cos(a)*14,.2,Math.sin(a)*14);p.rotation.y=a;p.castShadow=true;p.receiveShadow=true;scene.add(p);let edge=new THREE.Mesh(new THREE.BoxGeometry(3.25,.08,3.25),mat(0xff762e,.4,.3));edge.position.copy(p.position);edge.position.y=.58;scene.add(edge)}
+// Locally generated PBR-style fabric textures: woven grain, stitched seams and irregular camouflage.
+function makeFieldFabric(baseColor){
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=512;const ctx=canvas.getContext('2d');
+ ctx.fillStyle='#'+baseColor.toString(16).padStart(6,'0');ctx.fillRect(0,0,512,512);
+ const palette=['#202a25','#3c4938','#59604a','#73715a','#29352f'];
+ for(let i=0;i<190;i++){ctx.fillStyle=palette[Math.floor(Math.random()*palette.length)];ctx.globalAlpha=.18+Math.random()*.24;ctx.beginPath();ctx.ellipse(Math.random()*512,Math.random()*512,12+Math.random()*30,5+Math.random()*15,Math.random()*Math.PI,0,Math.PI*2);ctx.fill()}
+ ctx.globalAlpha=.14;for(let y=0;y<512;y+=3){ctx.fillStyle=y%6?'#d4d0b8':'#101713';ctx.fillRect(0,y,512,1)}
+ ctx.globalAlpha=1;const tex=new THREE.CanvasTexture(canvas);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(1.5,1.5);tex.colorSpace=THREE.SRGBColorSpace;
+ const bumpCanvas=document.createElement('canvas');bumpCanvas.width=bumpCanvas.height=256;const bc=bumpCanvas.getContext('2d');bc.fillStyle='#888';bc.fillRect(0,0,256,256);
+ for(let i=0;i<9000;i++){const v=90+Math.random()*90;bc.fillStyle='rgb('+v+','+v+','+v+')';bc.fillRect(Math.random()*256,Math.random()*256,1,1)}
+ const bump=new THREE.CanvasTexture(bumpCanvas);bump.wrapS=bump.wrapT=THREE.RepeatWrapping;bump.repeat.set(2,2);
+ return new THREE.MeshStandardMaterial({map:tex,bumpMap:bump,bumpScale:.035,color:0xffffff,metalness:.02,roughness:.93});
+}
 // Original LAST ONE soldier: procedural, fully local Three.js geometry (no external model files).
 const player=new THREE.Group();
-const armor=mat(0x303b3d,.88,.12),darkArmor=mat(0x11191b,.92,.08),fabric=mat(0x4a5147,1,0),webbing=mat(0x252b29,.95,0),metal=mat(0x657071,.62,.42),skin=mat(0x252a2a,1,0),visor=new THREE.MeshStandardMaterial({color:0x17272b,metalness:.5,roughness:.22});
+const armor=mat(0x303b3d,.42,.48),darkArmor=mat(0x11191b,.38,.56),fabric=makeFieldFabric(0x4a5147),webbing=mat(0x252b29,.08,.86),metal=mat(0x657071,.62,.42),skin=mat(0x252a2a,.02,.9),visor=new THREE.MeshStandardMaterial({color:0x17272b,metalness:.5,roughness:.22});
 function soldierPart(parent,geo,material,x,y,z,rx=0,ry=0,rz=0,name=''){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.name=name;m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 function makeSoldier(root,accent=0x4b5146){
- const cloth=mat(accent,.98,0),pouch=mat(0x353a32,.96,0),rubber=mat(0x151918,.98,0);
+ const cloth=makeFieldFabric(accent),pouch=makeFieldFabric(0x353a32),rubber=mat(0x151918,.05,.88);
  const ell=(parent,x,y,z,sx,sy,sz,material,name='')=>{const m=soldierPart(parent,new THREE.SphereGeometry(1,24,18),material,x,y,z,0,0,0,name);m.scale.set(sx,sy,sz);return m};
  const limb=(parent,x,y,z,rTop,rBottom,len,material,name='')=>soldierPart(parent,new THREE.CylinderGeometry(rTop,rBottom,len,16,1),material,x,y,z,0,0,0,name);
  // Human proportions: head, shoulders, chest, waist and pelvis
@@ -239,7 +252,7 @@ function inHazard(x,z,y){
  return false;
 }
 
-function animateSoldier(root,phase,walking){root.traverse(o=>{if(o.name==='leftLeg')o.rotation.x=walking?Math.sin(phase)*.62:0;if(o.name==='rightLeg')o.rotation.x=walking?-Math.sin(phase)*.62:0;if(o.name==='leftArm')o.rotation.x=walking?-Math.sin(phase)*.35:-.12;if(o.name==='rightArm')o.rotation.x=walking?Math.sin(phase)*.28:-.22})}
+function animateSoldier(root,phase,walking){root.traverse(o=>{if(o.name==='leftLeg')o.rotation.x=walking?Math.sin(phase)*.62:0;if(o.name==='rightLeg')o.rotation.x=walking?-Math.sin(phase)*.62:0;if(o.name==='leftArm')o.rotation.x=walking?-Math.sin(phase)*.35:-.12+Math.sin(phase*.5)*.012;if(o.name==='rightArm')o.rotation.x=walking?Math.sin(phase)*.28:-.22+Math.sin(phase*.5)*.012})}
 
 // Basic combat test: aim in the direction the character faces, hit the nearest rival in the crosshair.
 const weapons=[
