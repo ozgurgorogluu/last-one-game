@@ -323,7 +323,7 @@ function inHazard(x,z,y){
  return false;
 }
 
-function animateSoldier(root,phase,walking){const stride=walking?Math.sin(phase):0,breath=Math.sin(phase*.5);root.traverse(o=>{if(o.name==='leftLeg'){o.rotation.x=stride*.68;o.rotation.z=walking?Math.max(0,Math.cos(phase))*.035:0}if(o.name==='rightLeg){o.rotation.x=-stride*.68;o.rotation.z=walking?-Math.max(0,-Math.cos(phase))*.035:0}if(o.name==='leftArm'){o.rotation.x=walking?-.18-stride*.24:-.2+breath*.018;o.rotation.z=walking?-.04+Math.cos(phase)*.035:-.025}if(o.name==='rightArm'){o.rotation.x=walking?-.28+stride*.18:-.3+breath*.016;o.rotation.z=walking?.035+Math.cos(phase)*.025:.025}if(o.name==='rifle'){o.rotation.x=walking?.025+Math.abs(stride)*.035:Math.sin(phase*1.4)*.008;o.rotation.y=walking?Math.sin(phase)*.018:Math.sin(phase*.6)*.006}});root.userData.breath=breath;}
+function animateSoldier(root,phase,walking){const stride=walking?Math.sin(phase):0,breath=Math.sin(phase*.5);root.traverse(o=>{if(o.name==='leftLeg'){o.rotation.x=stride*.68;o.rotation.z=walking?Math.max(0,Math.cos(phase))*.035:0}if(o.name==='rightLeg'){o.rotation.x=-stride*.68;o.rotation.z=walking?-Math.max(0,-Math.cos(phase))*.035:0}if(o.name==='leftArm'){o.rotation.x=walking?-.18-stride*.24:-.2+breath*.018;o.rotation.z=walking?-.04+Math.cos(phase)*.035:-.025}if(o.name==='rightArm'){o.rotation.x=walking?-.28+stride*.18:-.3+breath*.016;o.rotation.z=walking?.035+Math.cos(phase)*.025:.025}if(o.name==='rifle'){o.rotation.x=walking?.025+Math.abs(stride)*.035:Math.sin(phase*1.4)*.008;o.rotation.y=walking?Math.sin(phase)*.018:Math.sin(phase*.6)*.006}});root.userData.breath=breath;}
 
 // Basic combat test: aim in the direction the character faces, hit the nearest rival in the crosshair.
 const weapons=[
