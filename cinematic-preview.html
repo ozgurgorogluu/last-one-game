@@ -140,7 +140,7 @@ function makeFieldFabric(baseColor){
 }
 // Original LAST ONE soldier: procedural, fully local Three.js geometry (no external model files).
 const player=new THREE.Group();
-const armor=mat(0x303b3d,.42,.48),darkArmor=mat(0x11191b,.38,.56),fabric=makeFieldFabric(0x4a5147),webbing=mat(0x252b29,.08,.86),metal=mat(0x657071,.62,.42),skin=mat(0x252a2a,.02,.9),visor=new THREE.MeshStandardMaterial({color:0x17272b,metalness:.5,roughness:.22});
+const armor=mat(0x303b3d,.42,.48),darkArmor=mat(0x11191b,.38,.56),fabric=makeFieldFabric(0x4a5147),webbing=mat(0x252b29,.08,.86),metal=mat(0x657071,.62,.42),skin=mat(0x9a6b52,.02,.82),visor=new THREE.MeshStandardMaterial({color:0x17272b,metalness:.5,roughness:.22});
 function soldierPart(parent,geo,material,x,y,z,rx=0,ry=0,rz=0,name=''){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.name=name;m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 function makeSoldier(root,accent=0x4b5146){
  const cloth=makeFieldFabric(accent),pouch=makeFieldFabric(0x353a32),rubber=mat(0x151918,.05,.88);
@@ -195,12 +195,33 @@ function makeSoldier(root,accent=0x4b5146){
  // Neck and covered human head, jaw and nose under balaclava
  limb(root,0,1.79,0,.105,.12,.18,skin);
  ell(root,0,1.99,-.005,.205,.265,.19,skin);
- // Shaped jaw, cheekbones and nose bridge beneath the tactical face covering.
- ell(root,0,1.88,-.115,.15,.105,.105,darkArmor);
- ell(root,-.13,1.99,-.105,.07,.105,.07,skin);ell(root,.13,1.99,-.105,.07,.105,.07,skin);
- ell(root,0,2.025,-.174,.035,.075,.035,skin);
- ell(root,0,1.935,-.174,.13,.065,.035,rubber);
- soldierPart(root,new THREE.BoxGeometry(.045,.045,.025),metal,0,2.055,-.205);
+ // Exposed human face: shaped jaw, cheekbones, nose, eyes, eyelids, brows and lips.
+ ell(root,0,1.89,-.105,.145,.105,.105,skin);
+ ell(root,-.125,1.99,-.095,.072,.105,.075,skin);
+ ell(root,.125,1.99,-.095,.072,.105,.075,skin);
+ // nose bridge, rounded tip and nostrils
+ ell(root,0,2.005,-.178,.036,.09,.045,skin);
+ ell(root,0,1.955,-.213,.052,.038,.05,skin);
+ for(const side of [-1,1]){
+  ell(root,side*.031,1.948,-.244,.014,.012,.012,darkArmor);
+  // eye socket, eyeball, iris and pupil, all facing the gameplay camera
+  ell(root,side*.073,2.055,-.17,.052,.031,.022,mat(0x5b4034,.02,.65));
+  ell(root,side*.073,2.055,-.19,.036,.019,.014,mat(0xe6d8c7,.02,.28));
+  ell(root,side*.073,2.055,-.203,.012,.014,.008,mat(0x65452d,.02,.3));
+  ell(root,side*.073,2.055,-.21,.005,.009,.004,mat(0x101214,.02,.2));
+  ell(root,side*.073,2.094,-.176,.06,.018,.024,mat(0x30251f,.02,.9));
+  // upper and lower eyelid contours
+  ell(root,side*.073,2.076,-.19,.05,.009,.012,skin);
+  ell(root,side*.073,2.033,-.19,.047,.008,.01,skin);
+ }
+ // natural lips and chin
+ ell(root,0,1.91,-.205,.061,.018,.018,mat(0x75463d,.02,.65));
+ ell(root,0,1.875,-.18,.085,.045,.045,skin);
+ // ears visible at both sides of the helmet line
+ for(const side of [-1,1]){
+  ell(root,side*.198,2.005,-.015,.045,.075,.045,skin);
+  ell(root,side*.221,2.005,-.035,.018,.045,.02,darkArmor);
+ }
  // Small original sculptural details: helmet fasteners, ear protection and fabric folds.
  for(const side of [-1,1]){
   ell(root,side*.205,2.02,.015,.065,.095,.085,darkArmor);
@@ -216,10 +237,9 @@ function makeSoldier(root,accent=0x4b5146){
  ell(root,0,2.205,.015,.24,.115,.21,armor);
  soldierPart(root,new THREE.BoxGeometry(.46,.045,.38),darkArmor,0,2.105,-.005);
  soldierPart(root,new THREE.BoxGeometry(.12,.09,.09),metal,0,2.14,-.225);
- soldierPart(root,new THREE.BoxGeometry(.31,.055,.07),visor,0,2.105,-.192);
+ // No opaque goggles or face mask: the soldier's face remains visible beneath the helmet.
  for(let side of [-1,1]){
   soldierPart(root,new THREE.BoxGeometry(.045,.16,.12),metal,side*.23,2.13,.015);
-  ell(root,side*.105,2.11,-.208,.075,.048,.025,visor);
   soldierPart(root,new THREE.BoxGeometry(.12,.15,.08),darkArmor,side*.25,1.75,0);
  }
  // Arms pivot at the shoulders; upper arms, elbows, forearms and gloved hands
