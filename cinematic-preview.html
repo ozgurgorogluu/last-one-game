@@ -125,49 +125,80 @@ function blockedAt(px,pz){
 }
 // raised platforms, some with warning lights
 for(let i=0;i<10;i++){let a=i/10*Math.PI*2;let p=new THREE.Mesh(new THREE.BoxGeometry(3.2,.7,3.2),mat(0x354452,.8,.32));p.position.set(Math.cos(a)*14,.2,Math.sin(a)*14);p.rotation.y=a;p.castShadow=true;p.receiveShadow=true;scene.add(p);let edge=new THREE.Mesh(new THREE.BoxGeometry(3.25,.08,3.25),mat(0xff762e,.4,.3));edge.position.copy(p.position);edge.position.y=.58;scene.add(edge)}
-// player
+// Original LAST ONE soldier: procedural, fully local Three.js geometry (no external model files).
 const player=new THREE.Group();
-const armor=mat(0x26394d,.78,.25), darkArmor=mat(0x0c1722,.82,.3), silver=mat(0x879aaa,.88,.2);
-const glow=new THREE.MeshStandardMaterial({color:0x52baff,emissive:0x168cff,emissiveIntensity:2.4,metalness:.65,roughness:.18});
-function part(geo,material,x,y,z,rx=0,ry=0,rz=0){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;player.add(m);return m}
-part(new THREE.CylinderGeometry(.34,.43,.92,8),darkArmor,0,1.12,0);
-part(new THREE.BoxGeometry(.82,.82,.43),armor,0,1.28,-.02);
-part(new THREE.BoxGeometry(.55,.24,.12),silver,0,1.48,-.27);
-part(new THREE.BoxGeometry(.18,.44,.08),glow,0,1.23,-.29);
-part(new THREE.SphereGeometry(.34,20,16),silver,0,2.02,0);
-part(new THREE.BoxGeometry(.54,.17,.13),glow,0,2.03,-.29);
-part(new THREE.BoxGeometry(.52,.14,.36),darkArmor,0,2.27,.02);
-part(new THREE.BoxGeometry(.42,.42,.3),darkArmor,0,1.78,.2);
-for(const s of [-1,1]){
- part(new THREE.SphereGeometry(.29,16,12),silver,s*.55,1.55,0,0,0,s*.12);
- part(new THREE.BoxGeometry(.34,.22,.42),armor,s*.57,1.48,-.02,0,0,s*-.18);
- part(new THREE.CylinderGeometry(.13,.17,.66,10),darkArmor,s*.58,1.03,0,0,0,s*-.08);
- part(new THREE.SphereGeometry(.18,12,10),silver,s*.6,.68,0);
- part(new THREE.CylinderGeometry(.15,.19,.78,10),armor,s*.23,.39,0);
- part(new THREE.BoxGeometry(.3,.2,.48),darkArmor,s*.23,.12,-.08);
- part(new THREE.BoxGeometry(.12,.12,.08),glow,s*.55,1.55,-.23);
+const armor=mat(0x303b3d,.88,.12),darkArmor=mat(0x11191b,.92,.08),fabric=mat(0x4a5147,1,0),webbing=mat(0x252b29,.95,0),metal=mat(0x657071,.62,.42),skin=mat(0x252a2a,1,0),visor=new THREE.MeshStandardMaterial({color:0x17272b,metalness:.5,roughness:.22});
+function soldierPart(parent,geo,material,x,y,z,rx=0,ry=0,rz=0,name=''){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.name=name;m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function makeSoldier(root,accent=0x9b9d83){
+ const cloth=mat(accent,.96,0),pouch=mat(0x343b34,.96,0);
+ // boots, legs and articulated hips
+ soldierPart(root,new THREE.BoxGeometry(.34,.22,.48),darkArmor,-.22,.13,-.035);
+ soldierPart(root,new THREE.BoxGeometry(.34,.22,.48),darkArmor,.22,.13,-.035);
+ const leftLeg=new THREE.Group();leftLeg.name='leftLeg';leftLeg.position.set(-.2,.88,0);root.add(leftLeg);
+ const rightLeg=new THREE.Group();rightLeg.name='rightLeg';rightLeg.position.set(.2,.88,0);root.add(rightLeg);
+ for(const [g,x] of [[leftLeg,0],[rightLeg,0]]){
+  soldierPart(g,new THREE.CylinderGeometry(.145,.17,.67,12),cloth,0,-.31,0);
+  soldierPart(g,new THREE.BoxGeometry(.31,.22,.34),armor,0,-.22,-.015);
+  soldierPart(g,new THREE.CylinderGeometry(.115,.13,.37,12),darkArmor,0,-.78,-.015);
+  soldierPart(g,new THREE.BoxGeometry(.33,.19,.5),darkArmor,0,-.84,-.11);
+  soldierPart(g,new THREE.BoxGeometry(.34,.16,.12),metal,0,-.08,-.02);
+ }
+ const pelvis=new THREE.Group();pelvis.position.set(0,.93,0);root.add(pelvis);
+ soldierPart(pelvis,new THREE.BoxGeometry(.58,.35,.34),fabric,0,0,0);
+ soldierPart(pelvis,new THREE.BoxGeometry(.63,.12,.39),webbing,0,.13,-.015);
+ // torso and layered plate carrier
+ soldierPart(root,new THREE.CylinderGeometry(.34,.29,.78,14),fabric,0,1.37,0);
+ soldierPart(root,new THREE.BoxGeometry(.7,.76,.3),armor,0,1.4,-.015);
+ soldierPart(root,new THREE.BoxGeometry(.58,.53,.13),webbing,0,1.43,-.205);
+ soldierPart(root,new THREE.BoxGeometry(.2,.23,.1),pouch,-.19,1.18,-.29);
+ soldierPart(root,new THREE.BoxGeometry(.2,.23,.1),pouch,.19,1.18,-.29);
+ soldierPart(root,new THREE.BoxGeometry(.18,.17,.1),pouch,-.2,1.53,-.29);
+ soldierPart(root,new THREE.BoxGeometry(.18,.17,.1),pouch,.2,1.53,-.29);
+ soldierPart(root,new THREE.BoxGeometry(.12,.31,.1),metal,0,1.42,-.29);
+ // shoulders and articulated arms
+ const leftArm=new THREE.Group();leftArm.name='leftArm';leftArm.position.set(-.48,1.69,0);root.add(leftArm);
+ const rightArm=new THREE.Group();rightArm.name='rightArm';rightArm.position.set(.48,1.69,0);root.add(rightArm);
+ for(const [g,side] of [[leftArm,-1],[rightArm,1]]){
+  soldierPart(g,new THREE.SphereGeometry(.2,14,12),armor,0,0,0);
+  soldierPart(g,new THREE.CylinderGeometry(.135,.15,.48,12),cloth,0,-.31,0,0,0,side*.08);
+  soldierPart(g,new THREE.BoxGeometry(.3,.16,.28),darkArmor,0,-.3,-.015);
+  soldierPart(g,new THREE.CylinderGeometry(.105,.12,.36,12),fabric,0,-.7,-.01);
+  soldierPart(g,new THREE.SphereGeometry(.12,12,10),darkArmor,0,-.9,-.035);
+  soldierPart(g,new THREE.BoxGeometry(.2,.12,.2),pouch,0,-.9,-.12);
+ }
+ // neck, balaclava, helmet, goggles
+ soldierPart(root,new THREE.CylinderGeometry(.13,.15,.2,12),skin,0,1.85,0);
+ soldierPart(root,new THREE.SphereGeometry(.255,20,16),skin,0,2.12,-.005);
+ soldierPart(root,new THREE.SphereGeometry(.27,20,14,0,Math.PI*2,0,Math.PI*.62),darkArmor,0,2.18,.005);
+ soldierPart(root,new THREE.BoxGeometry(.5,.12,.3),armor,0,2.29,-.015);
+ soldierPart(root,new THREE.BoxGeometry(.38,.105,.07),visor,0,2.16,-.235);
+ soldierPart(root,new THREE.BoxGeometry(.13,.09,.07),metal,-.1,2.16,-.28);
+ soldierPart(root,new THREE.BoxGeometry(.13,.09,.07),metal,.1,2.16,-.28);
+ soldierPart(root,new THREE.BoxGeometry(.3,.12,.1),darkArmor,0,1.96,-.18);
+ // radio, backpack and shoulder straps
+ soldierPart(root,new THREE.BoxGeometry(.32,.55,.19),darkArmor,0,1.42,.22);
+ soldierPart(root,new THREE.BoxGeometry(.13,.42,.09),webbing,-.2,1.43,.19,0,0,-.25);
+ soldierPart(root,new THREE.BoxGeometry(.13,.42,.09),webbing,.2,1.43,.19,0,0,.25);
+ // rifle held forward in a low-ready position
+ const rifle=new THREE.Group();rifle.name='rifle';rifle.position.set(.31,1.31,-.34);root.add(rifle);
+ soldierPart(rifle,new THREE.BoxGeometry(.15,.17,.66),darkArmor,0,0,-.2);
+ soldierPart(rifle,new THREE.BoxGeometry(.11,.13,.28),metal,0,.025,-.56);
+ soldierPart(rifle,new THREE.CylinderGeometry(.035,.035,.52,10),metal,0,.035,-.83,Math.PI/2);
+ soldierPart(rifle,new THREE.BoxGeometry(.12,.25,.13),webbing,0,-.18,-.13);
+ soldierPart(rifle,new THREE.BoxGeometry(.13,.1,.16),darkArmor,0,.13,-.28);
 }
-part(new THREE.BoxGeometry(.58,.7,.22),darkArmor,0,1.25,.31);
-part(new THREE.BoxGeometry(.68,.16,.18),silver,0,1.57,.34);
-// compact futuristic rifle mounted in the character's hands
-part(new THREE.BoxGeometry(.18,.2,.95),darkArmor,.42,1.42,-.48);
-part(new THREE.CylinderGeometry(.055,.055,.62,10),silver,.42,1.43,-1.12,Math.PI/2);
-part(new THREE.BoxGeometry(.23,.1,.22),glow,.42,1.55,-.82);
-player.position.set(0,0,5);scene.add(player);
-
+makeSoldier(player);player.position.set(0,0,5);scene.add(player);
 // 12 rakip robot: farklı zırh renkleri ve basit hedef takipli yapay zekâ.
 const botPalette=[0xff7043,0x42d6ff,0xc6ff4d,0xb18cff,0xffc857,0xff5c9a,0x63e6a5,0x8da8ff,0xff8f5a,0xd6e0eb,0x66d9c2,0xd18cff];
 const bots=botPalette.map((color,i)=>{
  const mesh=player.clone(true);
- mesh.traverse(o=>{if(o.isMesh){o.material=o.material.clone();if(o.material.color)o.material.color.set(color);if(o.material.emissive && o.material.emissive.getHex()!==0x000000)o.material.emissive.set(color)}});
+ mesh.traverse(o=>{if(o.isMesh){o.material=o.material.clone();if(o.material.color && (o.material.color.getHex()===0x4a5147 || o.material.color.getHex()===0x9b9d83))o.material.color.set(color)}});
  const a=i/12*Math.PI*2,rad=28+Math.random()*15;
  mesh.position.set(Math.cos(a)*rad,0,Math.sin(a)*rad);
  scene.add(mesh);
  return {mesh,alive:true,health:2,target:new THREE.Vector3(),retarget:0,speed:2.2+Math.random()*1.1};
 });
-// Real 3D asset loading. CC0 soldier and city-building assets; procedural fallback remains if a model fails.
-let soldierAsset=null;
-gltfLoader.load('https://mint.gg/free-3d-models/download/special-forces-soldier.glb',g=>{soldierAsset=g.scene;const box=new THREE.Box3().setFromObject(soldierAsset);const size=box.getSize(new THREE.Vector3());const scale=1.95/Math.max(size.y,.01);soldierAsset.scale.setScalar(scale);const scaledBox=new THREE.Box3().setFromObject(soldierAsset);soldierAsset.position.y-=scaledBox.min.y; soldierAsset.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.58,o.material.roughness??.7);o.material.metalness=Math.min(.22,o.material.metalness??0)}}});player.children.forEach(o=>o.visible=false);player.add(soldierAsset);bots.forEach((b,i)=>{const clone=soldierAsset.clone(true);clone.traverse(o=>{if(o.isMesh&&o.material){o.material=o.material.clone();o.material.color?.multiplyScalar([.72,.86,1,.8,1.08][i%5])}});b.mesh.children.forEach(o=>o.visible=false);b.mesh.add(clone)})},undefined,e=>console.warn('Soldier GLB unavailable; using fallback model.',e));
+// No external character downloads: every soldier is built from original Three.js geometry.
 
 const aliveLabel=document.getElementById('alive');
 function inHazard(x,z,y){
@@ -180,6 +211,8 @@ function inHazard(x,z,y){
  }
  return false;
 }
+
+function animateSoldier(root,phase,walking){root.traverse(o=>{if(o.name==='leftLeg')o.rotation.x=walking?Math.sin(phase)*.62:0;if(o.name==='rightLeg')o.rotation.x=walking?-Math.sin(phase)*.62:0;if(o.name==='leftArm')o.rotation.x=walking?-Math.sin(phase)*.35:-.12;if(o.name==='rightArm')o.rotation.x=walking?Math.sin(phase)*.28:-.22})}
 
 // Basic combat test: aim in the direction the character faces, hit the nearest rival in the crosshair.
 const weapons=[
@@ -217,7 +250,7 @@ let joy={x:0,y:0};const pad=document.getElementById('mobile'),stick=document.get
 pad.addEventListener('pointerdown',e=>{active=true;pad.setPointerCapture(e.pointerId);moveJoy(e)});pad.addEventListener('pointermove',e=>{if(active)moveJoy(e)});pad.addEventListener('pointerup',()=>{active=false;joy={x:0,y:0};stick.style.transform='translate(0,0)'});
 function moveJoy(e){let r=pad.getBoundingClientRect(),x=e.clientX-r.left-58,y=e.clientY-r.top-58,l=Math.hypot(x,y),s=Math.min(1,45/(l||1));joy={x:x*s/45,y:y*s/45};stick.style.transform=`translate(${joy.x*34}px,${joy.y*34}px)`}
 function begin(){started=true;ended=false;remaining=90;weaponIndex=1;ammo=weapons[weaponIndex].mag;updateAmmo();reloading=false;vy=0;onGround=true;player.position.set(0,0,5);bots.forEach((b,i)=>{const a=i/12*Math.PI*2,rad=28+Math.random()*15;b.mesh.position.set(Math.cos(a)*rad,0,Math.sin(a)*rad);b.mesh.visible=true;b.alive=true;b.health=2;b.retarget=0});updateAlive();document.getElementById('start').style.display='none';document.getElementById('result').style.display='none'}document.getElementById('play').onclick=begin;document.getElementById('restart').onclick=begin;function finish(title,msg){if(ended)return;ended=true;started=false;document.getElementById('resultTitle').textContent=title;document.getElementById('resultText').textContent=msg;document.getElementById('result').style.display='flex';aliveLabel.textContent=String(1+bots.filter(b=>b.alive).length)}
-let t=0;function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);t+=dt;skyRing.rotation.z+=dt*.12;skyRing.material.emissiveIntensity=1.25+Math.sin(t*2)*.55;beaconLights.forEach((o,i)=>{o.material.emissiveIntensity=1.5+Math.sin(t*3+i)*1.2;o.position.y=1.85+Math.sin(t*1.4+i)*.12});dust.rotation.y+=dt*.012;hazards.forEach((h,i)=>h.rotation.y+=dt*(i%2?-.8:1.05));if(started){fireCooldown=Math.max(0,fireCooldown-dt);remaining=Math.max(0,remaining-dt);document.getElementById('timer').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(Math.floor(remaining%60)).padStart(2,'0');if(remaining<=0)finish('KAZANDIN!','90 saniye boyunca arenada hayatta kaldın.');let x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;let z=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;let v=new THREE.Vector3(x,0,z);if(v.length()>1)v.normalize();const oldX=player.position.x,oldZ=player.position.z;player.position.x+=v.x*dt*7;player.position.z+=v.z*dt*7;if(blockedAt(player.position.x,oldZ))player.position.x=oldX;if(blockedAt(player.position.x,player.position.z))player.position.z=oldZ;const floorY=buildingFloorHeight(player.position.x,player.position.z);if(onGround)player.position.y=floorY;const radius=Math.hypot(player.position.x,player.position.z);if(radius>57){player.position.x*=57/radius;player.position.z*=57/radius;}if(v.lengthSq()>.01){player.rotation.y=Math.atan2(v.x,v.z);player.scale.y=1+Math.sin(t*13)*.035;player.position.y=Math.max(player.position.y,Math.abs(Math.sin(t*13))*.045)}else{player.scale.y=1;}if(inHazard(player.position.x,player.position.z,player.position.y)){finish('ELENDİN','Hareketli arena koluna yakalandın. Tekrar deneyebilirsin.');}
+let t=0;function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);t+=dt;skyRing.rotation.z+=dt*.12;skyRing.material.emissiveIntensity=1.25+Math.sin(t*2)*.55;beaconLights.forEach((o,i)=>{o.material.emissiveIntensity=1.5+Math.sin(t*3+i)*1.2;o.position.y=1.85+Math.sin(t*1.4+i)*.12});dust.rotation.y+=dt*.012;hazards.forEach((h,i)=>h.rotation.y+=dt*(i%2?-.8:1.05));if(started){fireCooldown=Math.max(0,fireCooldown-dt);remaining=Math.max(0,remaining-dt);document.getElementById('timer').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(Math.floor(remaining%60)).padStart(2,'0');if(remaining<=0)finish('KAZANDIN!','90 saniye boyunca arenada hayatta kaldın.');let x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;let z=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;let v=new THREE.Vector3(x,0,z);if(v.length()>1)v.normalize();const oldX=player.position.x,oldZ=player.position.z;player.position.x+=v.x*dt*7;player.position.z+=v.z*dt*7;if(blockedAt(player.position.x,oldZ))player.position.x=oldX;if(blockedAt(player.position.x,player.position.z))player.position.z=oldZ;const floorY=buildingFloorHeight(player.position.x,player.position.z);if(onGround)player.position.y=floorY;const radius=Math.hypot(player.position.x,player.position.z);if(radius>57){player.position.x*=57/radius;player.position.z*=57/radius;}if(v.lengthSq()>.01){player.rotation.y=Math.atan2(v.x,v.z);player.scale.y=1;animateSoldier(player,t*10,true)}else{player.scale.y=1;animateSoldier(player,t*2,false)}if(inHazard(player.position.x,player.position.z,player.position.y)){finish('ELENDİN','Hareketli arena koluna yakalandın. Tekrar deneyebilirsin.');}
 for(const b of bots){if(!b.alive)continue;b.retarget-=dt;if(b.retarget<=0){b.retarget=1.0+Math.random()*2.2;b.target.set((Math.random()-.5)*100,0,(Math.random()-.5)*100);if(b.target.length()>20)b.target.setLength(55)}const dir=b.target.clone().sub(b.mesh.position);dir.y=0;if(dir.length()>.4){dir.normalize();b.mesh.position.addScaledVector(dir,b.speed*dt);b.mesh.rotation.y=Math.atan2(dir.x,dir.z);b.mesh.scale.y=1+Math.sin(t*10+b.speed)*.025}else{b.mesh.scale.y=1}const rr=Math.hypot(b.mesh.position.x,b.mesh.position.z);if(rr>57)b.mesh.position.setLength(57);if(inHazard(b.mesh.position.x,b.mesh.position.z,b.mesh.position.y)){b.alive=false;b.mesh.visible=false;updateAlive()}}
 if(started&&bots.every(b=>!b.alive))finish('SON KALAN SENSİN!','12 rakibin tamamını geride bıraktın.');
 vy-=19*dt;player.position.y+=vy*dt;if(player.position.y<=floorY){player.position.y=floorY;vy=0;onGround=true}for(const item of loot){if(item.active&&player.position.distanceTo(item.group.position.clone().add(new THREE.Vector3(8,0,-8)))<1.5){item.active=false;item.group.visible=false;document.getElementById('hint').textContent='EKİPMAN TOPLANDI · DİĞER ODALARI KEŞFET';}}const back=new THREE.Vector3(-Math.sin(player.rotation.y),0,-Math.cos(player.rotation.y));const desired=player.position.clone().addScaledVector(back,9.5).add(new THREE.Vector3(0,5.2,0));camera.position.lerp(desired,1-Math.exp(-dt*4.2));camera.lookAt(player.position.x,1.45+player.position.y,player.position.z)}else{const orbit=t*.075;camera.position.lerp(new THREE.Vector3(Math.sin(orbit)*23,8.5,Math.cos(orbit)*23),.018);camera.lookAt(0,1.2,0)}renderer.render(scene,camera)}const clock=new THREE.Clock();animate();
