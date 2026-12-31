@@ -311,9 +311,9 @@ function showRiggedSoldier(root,model){
  copy.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
  root.add(copy);return copy;
 }
-function setupRigAnimations(model){
+function setupRigAnimations(model,animations){
  const mixer=new THREE.AnimationMixer(model);
- const find=n=>gltf.animations.find(c=>new RegExp(n,'i').test(c.name));
+ const find=n=>animations.find(c=>new RegExp(n,'i').test(c.name));
  const idle=find('Idle'),walk=find('Walk'),run=find('Run');
  const actions={mixer,idle:idle?mixer.clipAction(idle):null,walk:walk?mixer.clipAction(walk):null,run:run?mixer.clipAction(run):null,current:null};
  function setMoving(moving){const next=moving?(actions.run||actions.walk):(actions.idle||actions.walk);if(!next||next===actions.current)return;if(actions.current)actions.current.fadeOut(.18);next.reset().fadeIn(.18).play();actions.current=next;}
@@ -322,8 +322,8 @@ function setupRigAnimations(model){
 gltfLoader.load('https://vinish-models.pages.dev/soldiers/infantry-soldier.glb',gltf=>{
  const template=gltf.scene;template.name='LAST_ONE_INFANTRY_CHARACTER';
  showRiggedSoldier(player,template);realHumanRoot=player.children[player.children.length-1];
- const mainRig=setupRigAnimations(realHumanRoot);realHumanRig=mainRig;realHumanMixer=mainRig.mixer;realHumanIdle=mainRig.idle;realHumanWalk=mainRig.walk;realHumanRun=mainRig.run;
- bots.forEach(b=>{const model=showRiggedSoldier(b.mesh,template);const rig=setupRigAnimations(model);b.rig=rig;botHumanMixers.push(rig)});
+ const mainRig=setupRigAnimations(realHumanRoot,gltf.animations);realHumanRig=mainRig;realHumanMixer=mainRig.mixer;realHumanIdle=mainRig.idle;realHumanWalk=mainRig.walk;realHumanRun=mainRig.run;
+ bots.forEach(b=>{const model=showRiggedSoldier(b.mesh,template);const rig=setupRigAnimations(model,gltf.animations);b.rig=rig;botHumanMixers.push(rig)});
  document.getElementById('hint').textContent='ANİMASYONLU PİYADE YÜKLENDİ · HAREKET ET';
 },undefined,error=>{console.warn('Harici piyade modeli yüklenemedi; yerel asker modeli korunuyor.',error);document.getElementById('hint').textContent='YEDEK ASKER MODELİ AKTİF';});
 // 12 rakip robot: farklı zırh renkleri ve basit hedef takipli yapay zekâ.
