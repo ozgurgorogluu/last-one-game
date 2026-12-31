@@ -146,11 +146,26 @@ function makeSoldier(root,accent=0x4b5146){
  const cloth=makeFieldFabric(accent),pouch=makeFieldFabric(0x353a32),rubber=mat(0x151918,.05,.88);
  const ell=(parent,x,y,z,sx,sy,sz,material,name='')=>{const m=soldierPart(parent,new THREE.SphereGeometry(1,24,18),material,x,y,z,0,0,0,name);m.scale.set(sx,sy,sz);return m};
  const limb=(parent,x,y,z,rTop,rBottom,len,material,name='')=>soldierPart(parent,new THREE.CylinderGeometry(rTop,rBottom,len,16,1),material,x,y,z,0,0,0,name);
- // Human proportions: head, shoulders, chest, waist and pelvis
- ell(root,0,1.02,0,.245,.19,.17,cloth);
- ell(root,0,1.35,0,.34,.48,.205,cloth);
+ // Sculpted torso: a continuous smooth anatomical mesh, not stacked primitive blocks.
+ function loft(parent,profile,material,segments=32){
+  const positions=[],indices=[];
+  for(const [y,rx,rz,cz] of profile){
+   for(let j=0;j<segments;j++){const a=j/segments*Math.PI*2;positions.push(Math.cos(a)*rx,y,cz+Math.sin(a)*rz)}
+  }
+  for(let i=0;i<profile.length-1;i++)for(let j=0;j<segments;j++){
+   const a=i*segments+j,b=i*segments+(j+1)%segments,c=(i+1)*segments+(j+1)%segments,d=(i+1)*segments+j;
+   indices.push(a,b,d,b,c,d);
+  }
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setIndex(indices);geo.computeVertexNormals();
+  const mesh=new THREE.Mesh(geo,material);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
+ }
+ loft(root,[[.78,.19,.14,0],[.88,.27,.17,0],[1.02,.29,.18,0],[1.15,.255,.17,0],[1.32,.31,.19,0],[1.48,.37,.205,0],[1.61,.34,.18,0],[1.72,.22,.14,0]],cloth);
  ell(root,0,1.39,-.015,.37,.34,.205,armor);
- ell(root,0,1.04,-.005,.27,.22,.18,cloth);
+ // Anatomical chest contour and shoulder caps sit beneath the carrier.
+ for(const side of [-1,1]){
+  ell(root,side*.285,1.61,0,.17,.18,.17,cloth);
+  ell(root,side*.145,1.48,-.158,.17,.205,.055,cloth);
+ }
  ell(root,0,.91,.005,.29,.17,.18,darkArmor);
  // Plate carrier follows chest contour; separate armor plates, straps and ammunition pouches
  ell(root,0,1.39,-.188,.285,.31,.055,webbing);
@@ -172,8 +187,11 @@ function makeSoldier(root,accent=0x4b5146){
  // Neck and covered human head, jaw and nose under balaclava
  limb(root,0,1.79,0,.105,.12,.18,skin);
  ell(root,0,1.99,-.005,.205,.265,.19,skin);
- ell(root,0,1.91,-.105,.18,.14,.115,darkArmor);
- ell(root,0,2.025,-.172,.155,.105,.035,rubber);
+ // Shaped jaw, cheekbones and nose bridge beneath the tactical face covering.
+ ell(root,0,1.88,-.115,.15,.105,.105,darkArmor);
+ ell(root,-.13,1.99,-.105,.07,.105,.07,skin);ell(root,.13,1.99,-.105,.07,.105,.07,skin);
+ ell(root,0,2.025,-.174,.035,.075,.035,skin);
+ ell(root,0,1.935,-.174,.13,.065,.035,rubber);
  soldierPart(root,new THREE.BoxGeometry(.045,.045,.025),metal,0,2.055,-.205);
  // Helmet shell, rim, side rails, NVG mount and dark goggles
  ell(root,0,2.17,.005,.235,.19,.205,darkArmor);
