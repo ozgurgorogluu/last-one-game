@@ -129,64 +129,91 @@ for(let i=0;i<10;i++){let a=i/10*Math.PI*2;let p=new THREE.Mesh(new THREE.BoxGeo
 const player=new THREE.Group();
 const armor=mat(0x303b3d,.88,.12),darkArmor=mat(0x11191b,.92,.08),fabric=mat(0x4a5147,1,0),webbing=mat(0x252b29,.95,0),metal=mat(0x657071,.62,.42),skin=mat(0x252a2a,1,0),visor=new THREE.MeshStandardMaterial({color:0x17272b,metalness:.5,roughness:.22});
 function soldierPart(parent,geo,material,x,y,z,rx=0,ry=0,rz=0,name=''){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.name=name;m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
-function makeSoldier(root,accent=0x9b9d83){
- const cloth=mat(accent,.96,0),pouch=mat(0x343b34,.96,0);
- // boots, legs and articulated hips
- soldierPart(root,new THREE.BoxGeometry(.34,.22,.48),darkArmor,-.22,.13,-.035);
- soldierPart(root,new THREE.BoxGeometry(.34,.22,.48),darkArmor,.22,.13,-.035);
- const leftLeg=new THREE.Group();leftLeg.name='leftLeg';leftLeg.position.set(-.2,.88,0);root.add(leftLeg);
- const rightLeg=new THREE.Group();rightLeg.name='rightLeg';rightLeg.position.set(.2,.88,0);root.add(rightLeg);
- for(const [g,x] of [[leftLeg,0],[rightLeg,0]]){
-  soldierPart(g,new THREE.CylinderGeometry(.145,.17,.67,12),cloth,0,-.31,0);
-  soldierPart(g,new THREE.BoxGeometry(.31,.22,.34),armor,0,-.22,-.015);
-  soldierPart(g,new THREE.CylinderGeometry(.115,.13,.37,12),darkArmor,0,-.78,-.015);
-  soldierPart(g,new THREE.BoxGeometry(.33,.19,.5),darkArmor,0,-.84,-.11);
-  soldierPart(g,new THREE.BoxGeometry(.34,.16,.12),metal,0,-.08,-.02);
+function makeSoldier(root,accent=0x4b5146){
+ const cloth=mat(accent,.98,0),pouch=mat(0x353a32,.96,0),rubber=mat(0x151918,.98,0);
+ const ell=(parent,x,y,z,sx,sy,sz,material,name='')=>{const m=soldierPart(parent,new THREE.SphereGeometry(1,24,18),material,x,y,z,0,0,0,name);m.scale.set(sx,sy,sz);return m};
+ const limb=(parent,x,y,z,rTop,rBottom,len,material,name='')=>soldierPart(parent,new THREE.CylinderGeometry(rTop,rBottom,len,16,1),material,x,y,z,0,0,0,name);
+ // Human proportions: head, shoulders, chest, waist and pelvis
+ ell(root,0,1.02,0,.245,.19,.17,cloth);
+ ell(root,0,1.35,0,.34,.48,.205,cloth);
+ ell(root,0,1.39,-.015,.37,.34,.205,armor);
+ ell(root,0,1.04,-.005,.27,.22,.18,cloth);
+ ell(root,0,.91,.005,.29,.17,.18,darkArmor);
+ // Plate carrier follows chest contour; separate armor plates, straps and ammunition pouches
+ ell(root,0,1.39,-.188,.285,.31,.055,webbing);
+ ell(root,0,1.48,-.239,.205,.19,.045,armor);
+ for(let side of [-1,1]){
+  soldierPart(root,new THREE.BoxGeometry(.13,.21,.075),pouch,side*.205,1.22,-.245);
+  soldierPart(root,new THREE.BoxGeometry(.12,.16,.07),pouch,side*.205,1.49,-.245);
+  soldierPart(root,new THREE.BoxGeometry(.075,.43,.065),darkArmor,side*.245,1.42,-.205,0,0,side*-.12);
+  soldierPart(root,new THREE.BoxGeometry(.1,.12,.07),metal,side*.12,1.37,-.294);
  }
- const pelvis=new THREE.Group();pelvis.position.set(0,.93,0);root.add(pelvis);
- soldierPart(pelvis,new THREE.BoxGeometry(.58,.35,.34),fabric,0,0,0);
- soldierPart(pelvis,new THREE.BoxGeometry(.63,.12,.39),webbing,0,.13,-.015);
- // torso and layered plate carrier
- soldierPart(root,new THREE.CylinderGeometry(.34,.29,.78,14),fabric,0,1.37,0);
- soldierPart(root,new THREE.BoxGeometry(.7,.76,.3),armor,0,1.4,-.015);
- soldierPart(root,new THREE.BoxGeometry(.58,.53,.13),webbing,0,1.43,-.205);
- soldierPart(root,new THREE.BoxGeometry(.2,.23,.1),pouch,-.19,1.18,-.29);
- soldierPart(root,new THREE.BoxGeometry(.2,.23,.1),pouch,.19,1.18,-.29);
- soldierPart(root,new THREE.BoxGeometry(.18,.17,.1),pouch,-.2,1.53,-.29);
- soldierPart(root,new THREE.BoxGeometry(.18,.17,.1),pouch,.2,1.53,-.29);
- soldierPart(root,new THREE.BoxGeometry(.12,.31,.1),metal,0,1.42,-.29);
- // shoulders and articulated arms
- const leftArm=new THREE.Group();leftArm.name='leftArm';leftArm.position.set(-.48,1.69,0);root.add(leftArm);
- const rightArm=new THREE.Group();rightArm.name='rightArm';rightArm.position.set(.48,1.69,0);root.add(rightArm);
+ soldierPart(root,new THREE.BoxGeometry(.09,.17,.055),darkArmor,0,1.39,-.292);
+ // Belt, buckle, utility holster and rear backpack
+ soldierPart(root,new THREE.CylinderGeometry(.29,.28,.105,24),webbing,0,1.02,0);
+ soldierPart(root,new THREE.BoxGeometry(.13,.12,.035),metal,0,1.02,-.2);
+ soldierPart(root,new THREE.BoxGeometry(.18,.27,.13),darkArmor,.32,.99,.015,0,0,-.12);
+ soldierPart(root,new THREE.BoxGeometry(.35,.48,.2),darkArmor,0,1.39,.245);
+ soldierPart(root,new THREE.BoxGeometry(.24,.16,.12),webbing,0,1.12,.35);
+ soldierPart(root,new THREE.CylinderGeometry(.035,.035,.32,10),metal,.12,1.55,.355,0,0,.15);
+ // Neck and covered human head, jaw and nose under balaclava
+ limb(root,0,1.79,0,.105,.12,.18,skin);
+ ell(root,0,1.99,-.005,.205,.265,.19,skin);
+ ell(root,0,1.91,-.105,.18,.14,.115,darkArmor);
+ ell(root,0,2.025,-.172,.155,.105,.035,rubber);
+ soldierPart(root,new THREE.BoxGeometry(.045,.045,.025),metal,0,2.055,-.205);
+ // Helmet shell, rim, side rails, NVG mount and dark goggles
+ ell(root,0,2.17,.005,.235,.19,.205,darkArmor);
+ ell(root,0,2.205,.015,.24,.115,.21,armor);
+ soldierPart(root,new THREE.BoxGeometry(.46,.045,.38),darkArmor,0,2.105,-.005);
+ soldierPart(root,new THREE.BoxGeometry(.12,.09,.09),metal,0,2.14,-.225);
+ soldierPart(root,new THREE.BoxGeometry(.31,.055,.07),visor,0,2.105,-.192);
+ for(let side of [-1,1]){
+  soldierPart(root,new THREE.BoxGeometry(.045,.16,.12),metal,side*.23,2.13,.015);
+  ell(root,side*.105,2.11,-.208,.075,.048,.025,visor);
+  soldierPart(root,new THREE.BoxGeometry(.12,.15,.08),darkArmor,side*.25,1.75,0);
+ }
+ // Arms pivot at the shoulders; upper arms, elbows, forearms and gloved hands
+ const leftArm=new THREE.Group();leftArm.name='leftArm';leftArm.position.set(-.39,1.68,0);root.add(leftArm);
+ const rightArm=new THREE.Group();rightArm.name='rightArm';rightArm.position.set(.39,1.68,0);root.add(rightArm);
  for(const [g,side] of [[leftArm,-1],[rightArm,1]]){
-  soldierPart(g,new THREE.SphereGeometry(.2,14,12),armor,0,0,0);
-  soldierPart(g,new THREE.CylinderGeometry(.135,.15,.48,12),cloth,0,-.31,0,0,0,side*.08);
-  soldierPart(g,new THREE.BoxGeometry(.3,.16,.28),darkArmor,0,-.3,-.015);
-  soldierPart(g,new THREE.CylinderGeometry(.105,.12,.36,12),fabric,0,-.7,-.01);
-  soldierPart(g,new THREE.SphereGeometry(.12,12,10),darkArmor,0,-.9,-.035);
-  soldierPart(g,new THREE.BoxGeometry(.2,.12,.2),pouch,0,-.9,-.12);
+  ell(g,0,-.035,0,.17,.19,.17,armor);
+  limb(g,0,-.28,0,.135,.115,.42,cloth);
+  ell(g,0,-.49,0,.12,.12,.12,armor);
+  limb(g,0,-.68,-.015,.105,.085,.34,cloth);
+  soldierPart(g,new THREE.BoxGeometry(.2,.12,.16),darkArmor,0,-.72,-.02);
+  ell(g,0,-.88,-.045,.095,.12,.095,rubber);
+  for(let f=0;f<4;f++)limb(g,-.064+f*.043,-.965,-.075,.018,.016,.105,rubber);
+  ell(g,0,-.91,.045,.035,.075,.035,rubber);
+  soldierPart(g,new THREE.BoxGeometry(.22,.08,.2),pouch,0,-.3,-.015);
  }
- // neck, balaclava, helmet, goggles
- soldierPart(root,new THREE.CylinderGeometry(.13,.15,.2,12),skin,0,1.85,0);
- soldierPart(root,new THREE.SphereGeometry(.255,20,16),skin,0,2.12,-.005);
- soldierPart(root,new THREE.SphereGeometry(.27,20,14,0,Math.PI*2,0,Math.PI*.62),darkArmor,0,2.18,.005);
- soldierPart(root,new THREE.BoxGeometry(.5,.12,.3),armor,0,2.29,-.015);
- soldierPart(root,new THREE.BoxGeometry(.38,.105,.07),visor,0,2.16,-.235);
- soldierPart(root,new THREE.BoxGeometry(.13,.09,.07),metal,-.1,2.16,-.28);
- soldierPart(root,new THREE.BoxGeometry(.13,.09,.07),metal,.1,2.16,-.28);
- soldierPart(root,new THREE.BoxGeometry(.3,.12,.1),darkArmor,0,1.96,-.18);
- // radio, backpack and shoulder straps
- soldierPart(root,new THREE.BoxGeometry(.32,.55,.19),darkArmor,0,1.42,.22);
- soldierPart(root,new THREE.BoxGeometry(.13,.42,.09),webbing,-.2,1.43,.19,0,0,-.25);
- soldierPart(root,new THREE.BoxGeometry(.13,.42,.09),webbing,.2,1.43,.19,0,0,.25);
- // rifle held forward in a low-ready position
- const rifle=new THREE.Group();rifle.name='rifle';rifle.position.set(.31,1.31,-.34);root.add(rifle);
- soldierPart(rifle,new THREE.BoxGeometry(.15,.17,.66),darkArmor,0,0,-.2);
- soldierPart(rifle,new THREE.BoxGeometry(.11,.13,.28),metal,0,.025,-.56);
- soldierPart(rifle,new THREE.CylinderGeometry(.035,.035,.52,10),metal,0,.035,-.83,Math.PI/2);
- soldierPart(rifle,new THREE.BoxGeometry(.12,.25,.13),webbing,0,-.18,-.13);
- soldierPart(rifle,new THREE.BoxGeometry(.13,.1,.16),darkArmor,0,.13,-.28);
+ // Legs with shaped thighs, knee pads, tapered shins and detailed boots
+ const leftLeg=new THREE.Group();leftLeg.name='leftLeg';leftLeg.position.set(-.17,.91,0);root.add(leftLeg);
+ const rightLeg=new THREE.Group();rightLeg.name='rightLeg';rightLeg.position.set(.17,.91,0);root.add(rightLeg);
+ for(const g of [leftLeg,rightLeg]){
+  ell(g,0,-.18,0,.17,.27,.18,cloth);
+  limb(g,0,-.47,0,.135,.105,.42,cloth);
+  ell(g,0,-.69,-.015,.115,.12,.13,armor);
+  soldierPart(g,new THREE.BoxGeometry(.23,.2,.065),darkArmor,0,-.69,-.125);
+  limb(g,0,-.91,.005,.105,.085,.34,cloth);
+  soldierPart(g,new THREE.BoxGeometry(.2,.09,.16),webbing,0,-.91,-.01);
+  ell(g,0,-1.105,-.105,.125,.105,.24,darkArmor);
+  soldierPart(g,new THREE.BoxGeometry(.23,.1,.38),rubber,0,-1.15,-.105);
+  soldierPart(g,new THREE.BoxGeometry(.24,.045,.34),metal,0,-1.195,-.11);
+  for(let k=0;k<3;k++)soldierPart(g,new THREE.BoxGeometry(.19,.018,.035),rubber,0,-1.13-k*.025,-.26);
+ }
+ // Rifle, optic, magazine, foregrip and sling
+ const rifle=new THREE.Group();rifle.name='rifle';rifle.position.set(.29,1.34,-.32);root.add(rifle);
+ soldierPart(rifle,new THREE.BoxGeometry(.13,.14,.58),darkArmor,0,0,-.2);
+ soldierPart(rifle,new THREE.BoxGeometry(.105,.11,.24),metal,0,.005,-.58);
+ soldierPart(rifle,new THREE.CylinderGeometry(.025,.025,.45,12),metal,0,.015,-.86,Math.PI/2);
+ soldierPart(rifle,new THREE.BoxGeometry(.095,.24,.12),webbing,0,-.16,-.18,.12);
+ soldierPart(rifle,new THREE.BoxGeometry(.1,.12,.1),darkArmor,0,.13,-.22);
+ soldierPart(rifle,new THREE.BoxGeometry(.1,.08,.11),visor,0,.11,-.34);
+ soldierPart(rifle,new THREE.BoxGeometry(.04,.045,.12),metal,0,.11,-.48);
+ soldierPart(rifle,new THREE.BoxGeometry(.035,.035,.18),darkArmor,0,-.02,-.4);
 }
+
 makeSoldier(player);player.position.set(0,0,5);scene.add(player);
 // 12 rakip robot: farklı zırh renkleri ve basit hedef takipli yapay zekâ.
 const botPalette=[0xff7043,0x42d6ff,0xc6ff4d,0xb18cff,0xffc857,0xff5c9a,0x63e6a5,0x8da8ff,0xff8f5a,0xd6e0eb,0x66d9c2,0xd18cff];
